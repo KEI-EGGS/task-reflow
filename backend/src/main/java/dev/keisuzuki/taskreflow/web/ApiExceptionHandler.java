@@ -1,5 +1,6 @@
 package dev.keisuzuki.taskreflow.web;
 
+import dev.keisuzuki.taskreflow.event.EventNotFoundException;
 import dev.keisuzuki.taskreflow.task.InvalidDateRangeException;
 import dev.keisuzuki.taskreflow.task.TaskNotFoundException;
 import java.util.HashMap;
@@ -84,6 +85,18 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidDayOfWeekException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleInvalidDayOfWeek(InvalidDayOfWeekException e) {
+        return Map.of("message", e.getMessage());
+    }
+
+    /**
+     * 存在しない予定を指定されたときの応答を組み立てる．
+     *
+     * @param e 見つからなかった ID をメッセージに含んでいる例外
+     * @return {"message": "予定が見つかりません（id = 99）"}
+     */
+    @ExceptionHandler(EventNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleEventNotFound(EventNotFoundException e) {
         return Map.of("message", e.getMessage());
     }
 }

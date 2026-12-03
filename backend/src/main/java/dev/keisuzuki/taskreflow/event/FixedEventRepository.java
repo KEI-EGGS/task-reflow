@@ -1,0 +1,95 @@
+package dev.keisuzuki.taskreflow.event;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/**
+ * fixed_events テーブルへの読み書き．SQL を書くのはこのクラスだけに閉じる．
+ */
+@Repository
+public class FixedEventRepository {
+
+    /** ResultSet の1行を FixedEvent に移す．列名は fixed_events テーブルの定義と一致させる． */
+    private static final RowMapper<FixedEvent> FIXED_EVENT_MAPPER = (rs, rowNum) -> new FixedEvent(
+            rs.getLong("id"),
+            rs.getLong("user_id"),
+            rs.getString("title"),
+            rs.getString("description"),
+            // getLong は NULL を 0 にして返すので，単発と「ID が 0 の定義」を見分けられない．getObject で null のまま受ける
+            rs.getObject("recurring_event_id", Long.class),
+            rs.getObject("date", LocalDate.class),
+            rs.getObject("start_time", LocalTime.class),
+            rs.getObject("end_time", LocalTime.class),
+            rs.getObject("created_at", LocalDateTime.class));
+
+    private final JdbcClient jdbcClient;
+
+    public FixedEventRepository(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
+    }
+
+    /**
+     * 指定したユーザーの，指定した期間の固定イベントを日付・開始時刻の順で返す．
+     * 単発と繰り返し由来を区別せずに返す．from と to は両端を含む．
+     *
+     * @return 0件なら空のリスト（null は返さない）
+     */
+    public List<FixedEvent> findByDateRange(long userId, LocalDate from, LocalDate to) {
+        return jdbcClient.sql("""
+                SELECT id, user_id, title, description, recurring_event_id,
+                       date, start_time, end_time, created_at
+                  FROM fixed_events
+                 WHERE user_id = :userId
+                   AND date BETWEEN :from AND :to
+                 ORDER BY date, start_time, id
+                """)
+                .param("userId", userId)
+                .param("from", from)
+                .param("to", to)
+                .query(FIXED_EVENT_MAPPER)
+                .list();
+    }
+
+    /**
+     * 単発の固定イベントを1件追加し，DB が確定させた値を含めて返す．
+     * recurring_event_id は列に書かないので NULL（単発）になる．
+     */
+    public FixedEvent insert(long userId, FixedEventCreateRequest request) {
+        return jdbcClient.sql("""
+                INSERT INTO fixed_events (user_id, title, description, date, start_time, end_time)
+                VALUES (:userId, :title, :description, :date, :startTime, :endTime)
+                RETURNING id, user_id, title, description, recurring_event_id,
+                          date, start_time, end_time, created_at
+                """)
+                .param("userId", userId)
+                .param("title", request.title())
+                .param("description", request.description())
+                .param("date", request.date())
+                .param("startTime", request.startTime())
+                .param("endTime", request.endTime())
+                .query(FIXED_EVENT_MAPPER)
+                .single();
+    }
+
+    /**
+     * 固定イベントを1件削除する．繰り返し由来の実体でも，その1件だけを消し，定義には触らない．
+     * 他人の予定を消せないよう，id だけでなく user_id でも絞る．
+     *
+     * @return 削除できたら true．該当する行が無ければ false
+     */
+    public boolean delete(long userId, long id) {
+        int rows = jdbcClient.sql("""
+                DELETE FROM fixed_events
+                 WHERE id = :id AND user_id = :userId
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .update();
+        return rows == 1;
+    }
+}
