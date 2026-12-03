@@ -1,5 +1,6 @@
 package dev.keisuzuki.taskreflow.web;
 
+import dev.keisuzuki.taskreflow.event.EventNotFoundException;
 import dev.keisuzuki.taskreflow.task.InvalidDateRangeException;
 import dev.keisuzuki.taskreflow.task.TaskNotFoundException;
 import java.util.HashMap;
@@ -58,6 +59,44 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidDateRangeException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleInvalidDateRange(InvalidDateRangeException e) {
+        return Map.of("message", e.getMessage());
+    }
+
+    /**
+     * 時間帯の終了が開始以前のときの応答を組み立てる．
+     * キーを項目名にするので，画面は入力の検証エラーと同じく endTime の下に出せる．
+     *
+     * @param e 画面に出す文をメッセージに持つ例外
+     * @return {"endTime": "終了は開始より後にしてください"}
+     */
+    @ExceptionHandler(InvalidTimeRangeException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleInvalidTimeRange(InvalidTimeRangeException e) {
+        return Map.of("endTime", e.getMessage());
+    }
+
+    /**
+     * 曜日の指定が範囲の外のときの応答を組み立てる．
+     * URL のパスの値で，入力項目に紐づかないので，キーは message 固定にする．
+     *
+     * @param e 指定された曜日をメッセージに含んでいる例外
+     * @return {"message": "曜日は 0〜6 で指定してください（dayOfWeek = 9）"}
+     */
+    @ExceptionHandler(InvalidDayOfWeekException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleInvalidDayOfWeek(InvalidDayOfWeekException e) {
+        return Map.of("message", e.getMessage());
+    }
+
+    /**
+     * 存在しない予定を指定されたときの応答を組み立てる．
+     *
+     * @param e 見つからなかった ID をメッセージに含んでいる例外
+     * @return {"message": "予定が見つかりません（id = 99）"}
+     */
+    @ExceptionHandler(EventNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleEventNotFound(EventNotFoundException e) {
         return Map.of("message", e.getMessage());
     }
 }
