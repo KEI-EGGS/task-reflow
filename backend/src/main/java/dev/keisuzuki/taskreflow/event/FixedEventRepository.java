@@ -100,6 +100,46 @@ public class FixedEventRepository {
     }
 
     /**
+     * 指定した定義から生成された実体のうち，today より前のものを定義から切り離す．
+     * 切り離した実体は単発の予定として残る．定義を消しても，過去に実際にあった予定の記録は消さないため．
+     *
+     * @param recurringEventId 生成元の定義の ID
+     * @param today            この日より前（この日を含まない）を切り離す
+     */
+    public void detachGeneratedBefore(long userId, long recurringEventId, LocalDate today) {
+        jdbcClient.sql("""
+                UPDATE fixed_events
+                   SET recurring_event_id = NULL
+                 WHERE recurring_event_id = :recurringEventId
+                   AND user_id = :userId
+                   AND date < :today
+                """)
+                .param("recurringEventId", recurringEventId)
+                .param("userId", userId)
+                .param("today", today)
+                .update();
+    }
+
+    /**
+     * 指定した定義から生成された実体のうち，today 以降のものを削除する．
+     *
+     * @param recurringEventId 生成元の定義の ID
+     * @param today            この日以降（この日を含む）を削除する
+     */
+    public void deleteGeneratedFrom(long userId, long recurringEventId, LocalDate today) {
+        jdbcClient.sql("""
+                DELETE FROM fixed_events
+                 WHERE recurring_event_id = :recurringEventId
+                   AND user_id = :userId
+                   AND date >= :today
+                """)
+                .param("recurringEventId", recurringEventId)
+                .param("userId", userId)
+                .param("today", today)
+                .update();
+    }
+
+    /**
      * 固定イベントを1件削除する．繰り返し由来の実体でも，その1件だけを消し，定義には触らない．
      * 他人の予定を消せないよう，id だけでなく user_id でも絞る．
      *

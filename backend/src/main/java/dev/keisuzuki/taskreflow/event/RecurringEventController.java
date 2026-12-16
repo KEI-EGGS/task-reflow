@@ -4,7 +4,9 @@ import dev.keisuzuki.taskreflow.web.InvalidTimeRangeException;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 繰り返しイベント（毎週の予定の定義）の取得・追加を受け付ける HTTP の窓口．
+ * 繰り返しイベント（毎週の予定の定義）の取得・追加・削除を受け付ける HTTP の窓口．
  */
 @RestController
 @RequestMapping("/api/recurring-events")
@@ -25,9 +27,13 @@ public class RecurringEventController {
     private static final long DEV_USER_ID = 1L;
 
     private final RecurringEventRepository recurringEventRepository;
+    private final RecurringEventService recurringEventService;
 
-    public RecurringEventController(RecurringEventRepository recurringEventRepository) {
+    public RecurringEventController(
+            RecurringEventRepository recurringEventRepository,
+            RecurringEventService recurringEventService) {
         this.recurringEventRepository = recurringEventRepository;
+        this.recurringEventService = recurringEventService;
     }
 
     /**
@@ -52,5 +58,17 @@ public class RecurringEventController {
             throw new InvalidTimeRangeException();
         }
         return recurringEventRepository.insert(DEV_USER_ID, request);
+    }
+
+    /**
+     * 繰り返しイベントの定義を1件削除する．返す本文は無い．
+     * 今日以降の実体も一緒に消える．今日より前の実体は，単発の予定として残る．
+     *
+     * @throws EventNotFoundException 指定した ID の定義が無いとき
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable long id) {
+        recurringEventService.delete(DEV_USER_ID, id);
     }
 }

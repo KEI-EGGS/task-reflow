@@ -60,6 +60,29 @@ public class RecurringEventService {
     }
 
     /**
+     * 繰り返しイベントの定義を削除する．生成済みの実体は，今日を境に扱いを分ける．
+     * 今日より前の実体は単発の予定として残し，今日以降の実体は定義と一緒に消す．
+     *
+     * <p>実体を先に処理し，定義を最後に消す．定義を参照する実体が残っていると，
+     * 外部キー制約で定義の削除が失敗するため．
+     *
+     * <p>3つの書き込みを1つのトランザクションで行う．途中で失敗したときは全部を取り消し，
+     * 実体だけが切り離されたり消えたりして定義が残る状態を作らない．
+     *
+     * @throws EventNotFoundException 指定した ID の定義が無いとき
+     */
+    @Transactional
+    public void delete(long userId, long id) {
+        // 2つの書き込みが別々に今日を取ると，日付が変わる瞬間にどちらにも入らない実体が出る
+        LocalDate today = appClock.today();
+        fixedEventRepository.detachGeneratedBefore(userId, id, today);
+        fixedEventRepository.deleteGeneratedFrom(userId, id, today);
+        if (!recurringEventRepository.delete(userId, id)) {
+            throw new EventNotFoundException(id);
+        }
+    }
+
+    /**
      * start 以降で，曜日が dayOfWeek に一致する最初の日を返す．start 自身が一致すれば start．
      *
      * @param dayOfWeek 0:日曜 〜 6:土曜

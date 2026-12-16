@@ -106,4 +106,22 @@ public class RecurringEventRepository {
                 .param("id", id)
                 .update();
     }
+
+    /**
+     * 繰り返しイベントの定義を1件削除する．
+     * この定義から生成された実体が fixed_events に残っていると，外部キー制約で失敗する．
+     * 他人の定義を消せないよう，id だけでなく user_id でも絞る．
+     *
+     * @return 削除できたら true．該当する行が無ければ false
+     */
+    public boolean delete(long userId, long id) {
+        int rows = jdbcClient.sql("""
+                DELETE FROM recurring_events
+                 WHERE id = :id AND user_id = :userId
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .update();
+        return rows > 0;
+    }
 }
