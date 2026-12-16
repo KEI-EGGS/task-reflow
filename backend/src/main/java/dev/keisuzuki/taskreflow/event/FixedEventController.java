@@ -31,13 +31,19 @@ public class FixedEventController {
     private static final long DEV_USER_ID = 1L;
 
     private final FixedEventRepository fixedEventRepository;
+    private final RecurringEventService recurringEventService;
 
-    public FixedEventController(FixedEventRepository fixedEventRepository) {
+    public FixedEventController(
+            FixedEventRepository fixedEventRepository,
+            RecurringEventService recurringEventService) {
         this.fixedEventRepository = fixedEventRepository;
+        this.recurringEventService = recurringEventService;
     }
 
     /**
      * 指定した期間の固定イベントを，日付・開始時刻の順で返す．
+     * 返す前に，繰り返しイベントの定義からこの期間の実体を生成する．
+     * 定期的に生成するジョブを置かず，表示される期間だけをその場で作る．
      *
      * @param from 期間の開始（この日を含む）．yyyy-MM-dd 形式
      * @param to   期間の終了（この日を含む）．yyyy-MM-dd 形式
@@ -52,6 +58,7 @@ public class FixedEventController {
         if (from.isAfter(to)) {
             throw new InvalidDateRangeException(from, to);
         }
+        recurringEventService.expandUntil(DEV_USER_ID, to);
         return fixedEventRepository.findByDateRange(DEV_USER_ID, from, to);
     }
 

@@ -1,0 +1,74 @@
+package dev.keisuzuki.taskreflow.event;
+
+import dev.keisuzuki.taskreflow.web.AppClock;
+import java.time.LocalDate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 繰り返しイベントの定義と，そこから生成される固定イベントの実体を，まとめて扱う処理．
+ * 2つのテーブルを続けて書き換えるので，Repository ではなくここにトランザクションの境界を置く．
+ */
+@Service
+public class RecurringEventService {
+
+    private final RecurringEventRepository recurringEventRepository;
+    private final FixedEventRepository fixedEventRepository;
+    private final AppClock appClock;
+
+    public RecurringEventService(
+            RecurringEventRepository recurringEventRepository,
+            FixedEventRepository fixedEventRepository,
+            AppClock appClock) {
+        this.recurringEventRepository = recurringEventRepository;
+        this.fixedEventRepository = fixedEventRepository;
+        this.appClock = appClock;
+    }
+
+    /**
+     * まだ to まで実体を生成していない定義について，to までの実体を生成する．
+     *
+     * <p>定義ごとの生成の起点は，一度も生成していなければ今日，生成済みなら「生成済みの最終日の翌日」．
+     * 起点を取得する期間の開始にすると，定義を作ったときにどの週を表示していたかで結果が変わる．
+     * 生成済みの期間には二度と手を入れない．利用者が1件だけ消した実体（その週だけ休み）を，
+     * 次の取得で作り直してしまわないようにするため．
+     *
+     * <p>実体の INSERT と generated_until の更新を1つのトランザクションで行う．
+     * 途中で失敗したときは全部を取り消し，一部の週だけ実体がある状態を残さない．
+     *
+     * @param to 取得しようとしている期間の終了（この日を含む）
+     */
+    @Transactional
+    public void expandUntil(long userId, LocalDate to) {
+        LocalDate today = appClock.today();
+        for (RecurringEvent definition : recurringEventRepository.findNotGeneratedUntil(userId, to)) {
+            LocalDate start = definition.generatedUntil() == null
+                    ? today
+                    : definition.generatedUntil().plusDays(1);
+            // 一度も生成していない定義で，過去の期間を取得したとき．ここで印を付けると，
+            // 次の取得の起点が「過去の印の翌日」になり，今日より前に実体ができてしまう
+            if (start.isAfter(to)) {
+                continue;
+            }
+            for (LocalDate date = firstOccurrence(start, definition.dayOfWeek());
+                    !date.isAfter(to);
+                    date = date.plusWeeks(1)) {
+                fixedEventRepository.insertGenerated(definition, date);
+            }
+            recurringEventRepository.advanceGeneratedUntil(definition.id(), to);
+        }
+    }
+
+    /**
+     * start 以降で，曜日が dayOfWeek に一致する最初の日を返す．start 自身が一致すれば start．
+     *
+     * @param dayOfWeek 0:日曜 〜 6:土曜
+     */
+    private static LocalDate firstOccurrence(LocalDate start, int dayOfWeek) {
+        // Java の DayOfWeek は 1:月曜 〜 7:日曜．7 で割った余りを取ると，日曜だけが 0 になり DB の値と揃う
+        int startDayOfWeek = start.getDayOfWeek().getValue() % 7;
+        // 負にならないよう 7 を足してから余りを取る（例：start が金曜 5，目的が火曜 2 → 4 日後）
+        int daysAhead = (dayOfWeek - startDayOfWeek + 7) % 7;
+        return start.plusDays(daysAhead);
+    }
+}

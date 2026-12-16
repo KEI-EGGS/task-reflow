@@ -77,6 +77,29 @@ public class FixedEventRepository {
     }
 
     /**
+     * 繰り返しイベントの定義から，指定した日の実体を1件生成する．
+     * 同じ定義・同じ日の実体が既にあれば何もしない．2つの要求が同じ週を同時に取得しても，
+     * UNIQUE (recurring_event_id, date) が二重の生成を止め，エラーにもならない．
+     */
+    public void insertGenerated(RecurringEvent definition, LocalDate date) {
+        jdbcClient.sql("""
+                INSERT INTO fixed_events (user_id, title, description, recurring_event_id,
+                                          date, start_time, end_time)
+                VALUES (:userId, :title, :description, :recurringEventId,
+                        :date, :startTime, :endTime)
+                ON CONFLICT (recurring_event_id, date) DO NOTHING
+                """)
+                .param("userId", definition.userId())
+                .param("title", definition.title())
+                .param("description", definition.description())
+                .param("recurringEventId", definition.id())
+                .param("date", date)
+                .param("startTime", definition.startTime())
+                .param("endTime", definition.endTime())
+                .update();
+    }
+
+    /**
      * 固定イベントを1件削除する．繰り返し由来の実体でも，その1件だけを消し，定義には触らない．
      * 他人の予定を消せないよう，id だけでなく user_id でも絞る．
      *
