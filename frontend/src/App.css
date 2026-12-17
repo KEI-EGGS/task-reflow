@@ -14,7 +14,7 @@ h1 {
 }
 
 .error {
-  color: #a92c2c;
+  color: var(--danger);
 }
 
 /* 見出しと前後ボタンを1行に並べる */
@@ -49,7 +49,7 @@ h1 {
 }
 
 .day {
-  background: #f7f7f7;
+  background: var(--column-bg);
   border-radius: 6px;
   padding: 8px;
   min-height: 160px;
@@ -58,8 +58,8 @@ h1 {
 }
 
 .day.today {
-  background: #fff4e0;
-  outline: 2px solid #f0a500;
+  background: var(--today-bg);
+  outline: 2px solid var(--today);
 }
 
 .day header {
@@ -75,13 +75,13 @@ h1 {
 
 .day .date {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--text-date);
 }
 
 .day .remove {
   grid-column: 3;
   padding: 0 4px;
-  color: #a92c2c;
+  color: var(--danger);
 }
 
 .tasks {
@@ -98,10 +98,10 @@ h1 {
   align-items: center;
   gap: 2px 6px;
   padding: 8px;
-  border: 1px solid #dfe3ea;
+  border: 1px solid var(--card-border);
   border-radius: 6px;
   margin-bottom: 6px;
-  background: #fff;
+  background: var(--card-bg);
   font-size: 0.9rem;
 }
 
@@ -114,7 +114,7 @@ h1 {
 /* 完了したタスクは薄くして打ち消し線を引く */
 .tasks li.done .title {
   text-decoration: line-through;
-  color: #8b93a3;
+  color: var(--text-muted);
 }
 
 .remove {
@@ -126,7 +126,7 @@ h1 {
 .minutes {
   grid-column: 2;
   justify-self: end;
-  color: #5a6478;
+  color: var(--text-sub);
   white-space: nowrap;
 }
 
@@ -136,7 +136,7 @@ h1 {
   gap: 12px;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #dfe3ea;
+  border-top: 1px solid var(--card-border);
 }
 
 .add label {
@@ -148,7 +148,7 @@ h1 {
 
 .add input {
   padding: 8px 10px;
-  border: 1px solid #c7ccd6;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
   font: inherit;
 }
@@ -167,7 +167,7 @@ h1 {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -175,7 +175,7 @@ h1 {
 }
 
 .modal {
-  background: #fff;
+  background: var(--card-bg);
   border-radius: 8px;
   padding: 20px 24px;
   width: 100%;
@@ -224,19 +224,19 @@ h1 {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: #2b303b;
-  color: #fff;
+  background: var(--snackbar-bg);
+  color: var(--on-dark);
   border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 12px var(--snackbar-shadow);
 }
 .snackbar-action {
-  color: #f0a500;        /* 「今日」の色と同じ．操作できることを示す */
+  color: var(--today); /* 「今日」の色と同じ．操作できることを示す */
   background: none;
   border: none;
   font-weight: bold;
 }
 .snackbar-close {
-  color: #8b93a3;
+  color: var(--text-muted);
   background: none;
   border: none;
 }

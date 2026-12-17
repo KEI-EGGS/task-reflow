@@ -50,6 +50,25 @@
   }
 }
 
+/* 画面の部品で使う色．役割ごとに名前を付け，App.css からは名前で参照する．
+   上の --text や --bg と違い，暗い配色でも値を切り替えていない */
+:root {
+  --danger: #a92c2c; /* エラーの文と削除ボタン */
+  --today: #f0a500; /* 今日の列の縁取りと，通知の中の操作できる文字 */
+  --today-bg: #fff4e0;
+  --column-bg: #f7f7f7; /* 曜日の列 */
+  --card-bg: #fff; /* タスクのカードとモーダル */
+  --card-border: #dfe3ea;
+  --input-border: #c7ccd6;
+  --text-date: #666; /* 列の見出しの日付 */
+  --text-sub: #5a6478; /* 所要時間 */
+  --text-muted: #8b93a3; /* 完了したタスク名と，通知の閉じるボタン */
+  --overlay: rgba(0, 0, 0, 0.4); /* モーダルの後ろを覆う色 */
+  --snackbar-bg: #2b303b;
+  --snackbar-shadow: rgba(0, 0, 0, 0.25);
+  --on-dark: #fff; /* 暗い背景の上に載せる文字 */
+}
+
 body {
   margin: 0;
 }
