@@ -1,3 +1,4 @@
+import type { FixedEvent } from '../../api/fixedEvents'
 import type { Task } from '../../api/tasks'
 import type { WorkHours } from '../../api/workHours'
 import TaskList from './TaskList'
@@ -19,6 +20,8 @@ type Props = {
   dayIndex: number
   /** この日のタスク．position 順で渡される */
   tasks: Task[]
+  /** この日の固定イベント */
+  events: FixedEvent[]
   /** この曜日の稼働時間．未設定の曜日なら undefined */
   workHours: WorkHours | undefined
   /** 現在時刻（0:00 からの分）．今日の列にだけ渡され，それ以外は undefined */
@@ -35,6 +38,7 @@ function DayColumn({
   date,
   dayIndex,
   tasks,
+  events,
   workHours,
   nowMinutes,
   isToday,
@@ -57,7 +61,7 @@ function DayColumn({
         />
       </div>
 
-      <TimeGrid workHours={workHours} nowMinutes={nowMinutes} />
+      <TimeGrid events={events} workHours={workHours} nowMinutes={nowMinutes} />
     </section>
   )
 }

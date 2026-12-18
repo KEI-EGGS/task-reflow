@@ -196,6 +196,7 @@ function App() {
               date={day}
               dayIndex={dayIndex}
               tasks={byDate.get(day) ?? []}
+              events={[]}
               workHours={workHours.find(
                 (h) => h.dayOfWeek === toDbDayOfWeek(dayIndex),
               )}
