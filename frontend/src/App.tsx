@@ -5,7 +5,14 @@ import {
   updateTask,
   type Task,
 } from './api/tasks'
-import { fromISODate, shiftDays, toISODate, weekOf } from './functions/week'
+import { fetchWorkHours, type WorkHours } from './api/workHours'
+import {
+  fromISODate,
+  shiftDays,
+  toDbDayOfWeek,
+  toISODate,
+  weekOf,
+} from './functions/week'
 import DayColumn from './components/Week/DayColumn'
 import TimeAxis from './components/Week/TimeAxis'
 import TaskForm, { type Placement } from './components/Week/TaskForm'
@@ -36,6 +43,9 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // 曜日ごとの稼働時間．週を移動しても変わらないので，起動時に1回だけ取る
+  const [workHours, setWorkHours] = useState<WorkHours[]>([])
+  const [workHoursError, setWorkHoursError] = useState<string | null>(null)
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
   const snackbar = useSnackbar()
@@ -67,6 +77,21 @@ function App() {
     }
     // week は毎回新しいオブジェクトになるので，中身の文字列を依存に使う
   }, [week.from, week.to])
+
+  useEffect(() => {
+    let current = true
+    fetchWorkHours()
+      .then((fetched) => {
+        if (current) setWorkHours(fetched)
+      })
+      .catch((e: Error) => {
+        // 取れなくても，帯が出ないだけでタスクと時間軸は使える．エラーの文だけ出す
+        if (current) setWorkHoursError(e.message)
+      })
+    return () => {
+      current = false
+    }
+  }, [])
 
   /**
    * 追加に成功したときの反映．表示中の週の内ならその列に足し，
@@ -127,6 +152,7 @@ function App() {
 
       {loading && <p>読み込み中…</p>}
       {error && <p className="error">{error}</p>}
+      {workHoursError && <p className="error">{workHoursError}</p>}
 
       <div className="week-scroll">
         <div className="week">
@@ -142,6 +168,9 @@ function App() {
               date={day}
               dayIndex={dayIndex}
               tasks={byDate.get(day) ?? []}
+              workHours={workHours.find(
+                (h) => h.dayOfWeek === toDbDayOfWeek(dayIndex),
+              )}
               isToday={day === today}
               onToggleDone={toggleDone}
               onRemove={remove}

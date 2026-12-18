@@ -1,4 +1,5 @@
 import type { Task } from '../../api/tasks'
+import type { WorkHours } from '../../api/workHours'
 import TaskList from './TaskList'
 import TimeGrid from './TimeGrid'
 
@@ -18,6 +19,8 @@ type Props = {
   dayIndex: number
   /** この日のタスク．position 順で渡される */
   tasks: Task[]
+  /** この曜日の稼働時間．未設定の曜日なら undefined */
+  workHours: WorkHours | undefined
   isToday: boolean
   onToggleDone: (task: Task) => void
   onRemove: (task: Task) => void
@@ -30,6 +33,7 @@ function DayColumn({
   date,
   dayIndex,
   tasks,
+  workHours,
   isToday,
   onToggleDone,
   onRemove,
@@ -50,7 +54,7 @@ function DayColumn({
         />
       </div>
 
-      <TimeGrid />
+      <TimeGrid workHours={workHours} />
     </section>
   )
 }
