@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   deleteTask,
   fetchTasksInRange,
@@ -6,6 +6,7 @@ import {
   type Task,
 } from './api/tasks'
 import { fetchWorkHours, type WorkHours } from './api/workHours'
+import { initialScrollMinutes, minutesToPx } from './functions/timeGrid'
 import {
   fromISODate,
   shiftDays,
@@ -46,6 +47,8 @@ function App() {
   // 曜日ごとの稼働時間．週を移動しても変わらないので，起動時に1回だけ取る
   const [workHours, setWorkHours] = useState<WorkHours[]>([])
   const [workHoursError, setWorkHoursError] = useState<string | null>(null)
+  // 縦横にスクロールする要素．開いたときの位置を合わせるために参照を持つ
+  const scrollRef = useRef<HTMLDivElement>(null)
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
   const snackbar = useSnackbar()
@@ -80,13 +83,26 @@ function App() {
 
   useEffect(() => {
     let current = true
+    // 時間軸の上端に，稼働時間から決めた時刻が来るようにする．
+    // 見出しとタスク一覧は上に固定されていて，時間軸はちょうどその高さぶん下から始まる．
+    // 2つが打ち消し合うので，スクロール量は「0:00 からその時刻までの高さ」だけでよい
+    function scrollToStart(hours: WorkHours[]) {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = minutesToPx(initialScrollMinutes(hours))
+      }
+    }
     fetchWorkHours()
       .then((fetched) => {
-        if (current) setWorkHours(fetched)
+        if (!current) return
+        setWorkHours(fetched)
+        scrollToStart(fetched)
       })
       .catch((e: Error) => {
+        if (!current) return
         // 取れなくても，帯が出ないだけでタスクと時間軸は使える．エラーの文だけ出す
-        if (current) setWorkHoursError(e.message)
+        setWorkHoursError(e.message)
+        // 稼働時間が無いときと同じ位置にする．0:00 のままだと，開くたびに深夜が出る
+        scrollToStart([])
       })
     return () => {
       current = false
@@ -154,7 +170,7 @@ function App() {
       {error && <p className="error">{error}</p>}
       {workHoursError && <p className="error">{workHoursError}</p>}
 
-      <div className="week-scroll">
+      <div className="week-scroll" ref={scrollRef}>
         <div className="week">
           {/* 時刻の列．上の2つは，曜日の列の見出しとタスク一覧の行に高さを合わせるための空き */}
           <div className="axis-column">
