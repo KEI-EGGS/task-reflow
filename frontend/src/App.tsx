@@ -6,7 +6,11 @@ import {
   type Task,
 } from './api/tasks'
 import { fetchWorkHours, type WorkHours } from './api/workHours'
-import { initialScrollMinutes, minutesToPx } from './functions/timeGrid'
+import {
+  initialScrollMinutes,
+  minutesOfDay,
+  minutesToPx,
+} from './functions/timeGrid'
 import {
   fromISODate,
   shiftDays,
@@ -49,12 +53,14 @@ function App() {
   const [workHoursError, setWorkHoursError] = useState<string | null>(null)
   // 縦横にスクロールする要素．開いたときの位置を合わせるために参照を持つ
   const scrollRef = useRef<HTMLDivElement>(null)
+  // 現在の日時．現在時刻の線と「今日」の判定に使う．1分ごとに入れ替える
+  const [now, setNow] = useState(() => new Date())
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
   const snackbar = useSnackbar()
 
   const week = weekOf(anchor)
-  const today = toISODate(new Date())
+  const today = toISODate(now)
   const byDate = groupByDate(tasks)
   // 今日がこの週に含まれていれば「今週へ」は出さない
   const isThisWeek = week.days.includes(today)
@@ -107,6 +113,12 @@ function App() {
     return () => {
       current = false
     }
+  }, [])
+
+  useEffect(() => {
+    // 線の位置は分までしか見ないので，1分ごとで足りる
+    const timer = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(timer)
   }, [])
 
   /**
@@ -187,6 +199,7 @@ function App() {
               workHours={workHours.find(
                 (h) => h.dayOfWeek === toDbDayOfWeek(dayIndex),
               )}
+              nowMinutes={day === today ? minutesOfDay(now) : undefined}
               isToday={day === today}
               onToggleDone={toggleDone}
               onRemove={remove}

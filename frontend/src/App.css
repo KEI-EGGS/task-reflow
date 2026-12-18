@@ -221,6 +221,14 @@ h1 {
   border-top: 1px solid var(--grid-line);
 }
 
+/* 現在時刻の線．1時間ごとの線より太くして，見分けが付くようにする */
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--today);
+}
+
 /* 時刻のラベルの列．高さと位置の決め方は .time-grid と同じ */
 .time-axis {
   position: relative;

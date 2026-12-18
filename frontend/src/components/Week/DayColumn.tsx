@@ -21,6 +21,8 @@ type Props = {
   tasks: Task[]
   /** この曜日の稼働時間．未設定の曜日なら undefined */
   workHours: WorkHours | undefined
+  /** 現在時刻（0:00 からの分）．今日の列にだけ渡され，それ以外は undefined */
+  nowMinutes: number | undefined
   isToday: boolean
   onToggleDone: (task: Task) => void
   onRemove: (task: Task) => void
@@ -34,6 +36,7 @@ function DayColumn({
   dayIndex,
   tasks,
   workHours,
+  nowMinutes,
   isToday,
   onToggleDone,
   onRemove,
@@ -54,7 +57,7 @@ function DayColumn({
         />
       </div>
 
-      <TimeGrid workHours={workHours} />
+      <TimeGrid workHours={workHours} nowMinutes={nowMinutes} />
     </section>
   )
 }

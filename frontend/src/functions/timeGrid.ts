@@ -62,6 +62,11 @@ export function hourLines(): number[] {
   return lines
 }
 
+/** その日時が，0:00 から何分たった時刻かを返す．10:30 → 630 */
+export function minutesOfDay(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes()
+}
+
 /**
  * 画面を開いたとき，グリッドの上端に合わせる時刻を返す．
  * 最も早い稼働時間の開始の少し前にして，1日の始まりが画面の上に来るようにする．
