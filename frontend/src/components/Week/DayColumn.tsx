@@ -1,4 +1,6 @@
 import type { Task } from '../../api/tasks'
+import TaskList from './TaskList'
+import TimeGrid from './TimeGrid'
 
 /** 列の見出しに出す曜日．週は月曜はじまりで固定する */
 const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日']
@@ -19,11 +21,11 @@ type Props = {
   isToday: boolean
   onToggleDone: (task: Task) => void
   onRemove: (task: Task) => void
-  /** 列の空き領域がクリックされたとき．この列の日付を渡す */
+  /** 見出しか，タスク一覧の空き領域がクリックされたとき．この列の日付を渡す */
   onAdd: (date: string) => void
 }
 
-/** 週表示の1列．1日ぶんのタスクを縦に並べる */
+/** 週表示の1列．上から，曜日の見出し・その日のタスクの一覧・時間軸を持つ */
 function DayColumn({
   date,
   dayIndex,
@@ -34,32 +36,21 @@ function DayColumn({
   onAdd,
 }: Props) {
   return (
-    <section
-      className={isToday ? 'day today' : 'day'}
-      onClick={() => onAdd(date)}
-    >
-      <header>
+    <section className={isToday ? 'day today' : 'day'}>
+      <header onClick={() => onAdd(date)}>
         <span className="weekday">{WEEKDAY_LABELS[dayIndex]}</span>
         <span className="date">{toMonthDay(date)}</span>
       </header>
 
-      {/* タスクの上のクリックは追加として扱わない */}
-      <ul className="tasks" onClick={(e) => e.stopPropagation()}>
-        {tasks.map((task) => (
-          <li key={task.id} className={task.status === 'done' ? 'done' : ''}>
-            <input
-              type="checkbox"
-              checked={task.status === 'done'}
-              onChange={() => onToggleDone(task)}
-            />
-            <span className="title">{task.title}</span>
-            <span className="minutes">{task.minutes}分</span>
-            <button className="remove" onClick={() => onRemove(task)}>
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="day-tasks" onClick={() => onAdd(date)}>
+        <TaskList
+          tasks={tasks}
+          onToggleDone={onToggleDone}
+          onRemove={onRemove}
+        />
+      </div>
+
+      <TimeGrid />
     </section>
   )
 }

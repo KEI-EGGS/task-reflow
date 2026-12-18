@@ -63,6 +63,7 @@
   --text-date: #666; /* 列の見出しの日付 */
   --text-sub: #5a6478; /* 所要時間 */
   --text-muted: #8b93a3; /* 完了したタスク名と，通知の閉じるボタン */
+  --grid-line: #e3e6eb; /* 時間軸の1時間ごとの横線 */
   --overlay: rgba(0, 0, 0, 0.4); /* モーダルの後ろを覆う色 */
   --snackbar-bg: #2b303b;
   --snackbar-shadow: rgba(0, 0, 0, 0.25);

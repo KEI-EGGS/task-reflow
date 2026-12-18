@@ -7,6 +7,7 @@ import {
 } from './api/tasks'
 import { fromISODate, shiftDays, toISODate, weekOf } from './functions/week'
 import DayColumn from './components/Week/DayColumn'
+import TimeAxis from './components/Week/TimeAxis'
 import TaskForm, { type Placement } from './components/Week/TaskForm'
 import Modal from './components/Common/Modal'
 import { useSnackbar } from './contexts/SnackbarProvider'
@@ -129,6 +130,12 @@ function App() {
 
       <div className="week-scroll">
         <div className="week">
+          {/* 時刻の列．上の2つは，曜日の列の見出しとタスク一覧の行に高さを合わせるための空き */}
+          <div className="axis-column">
+            <div className="axis-head" />
+            <div className="axis-tasks" />
+            <TimeAxis />
+          </div>
           {week.days.map((day, dayIndex) => (
             <DayColumn
               key={day}

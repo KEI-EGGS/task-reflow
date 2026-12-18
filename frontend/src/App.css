@@ -1,8 +1,13 @@
-/* 7列（最小 140px）＋ 余白が収まる幅．これより狭い画面では .week-scroll が横スクロールになる */
+/* 時刻の列 ＋ 7列（最小 140px）＋ 余白が収まる幅．これより狭い画面では .week-scroll が横スクロールになる．
+   高さは画面いっぱいにし，余った高さを .week-scroll に渡して，その中だけを縦スクロールさせる */
 main {
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 24px 16px;
+  height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   text-align: left;
   /* 日付や分数の桁を揃える．幅の違う数字で位置がずれるのを防ぐ */
   font-variant-numeric: tabular-nums;
@@ -33,28 +38,44 @@ h1 {
   padding: 3px 12px;
 }
 
-/* 7列を固定幅で並べ，狭い画面では横スクロールにする．
-   折り返すと曜日と列の対応が崩れるので wrap は使わない */
+/* 縦と横のスクロールを，この1つの要素に持たせる．
+   見出しや時刻の固定（sticky）は一番近いスクロール要素に対して効くので，縦と横で要素を分けると片方が効かなくなる */
 .week-scroll {
-  overflow-x: auto;
+  overflow: auto;
+  flex: 1;
+  /* flex の子は中身より小さくならないのが既定．0 にして，はみ出したぶんをスクロールに回す */
+  min-height: 0;
+  /* 中の重なり順（z-index）を，この要素の中だけの話に閉じる．
+     閉じないと，固定した見出しや時刻の列が，モーダルの後ろを覆う幕より手前に出る */
+  isolation: isolate;
 }
 
 .week {
+  /* 見出しの高さ．タスク一覧を「見出しのすぐ下」に固定する位置にも使う */
+  --day-head-height: 28px;
   display: grid;
-  /* min を 0 にすると，中身の幅が列幅に影響しなくなる（1fr は既定で min-content が下限） */
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  /* 7列 × 140px．これより狭い画面では .week-scroll が横スクロールになる */
-  min-width: 980px;
+  /* 時刻の列 ＋ 7日．min を 0 にすると，中身の幅が列幅に影響しなくなる（1fr は既定で min-content が下限） */
+  grid-template-columns: 48px repeat(7, minmax(0, 1fr));
+  /* 上から，見出し・タスク一覧・時間軸．高さは中身で決まる */
+  grid-template-rows: auto auto auto;
+  /* 行の間は空けない．空けると，固定した見出しと一覧の隙間から時間軸が透ける */
+  gap: 0 8px;
+  /* 48px ＋ 7列 × 140px ＋ 列の間．これより狭い画面では .week-scroll が横スクロールになる */
+  min-width: 1084px;
+}
+
+/* 各列は親の3行をそのまま借りる．
+   列ごとに行を持つと，タスクの多い日だけ一覧が高くなり，時間軸の上端が列ごとにずれる */
+.day,
+.axis-column {
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-rows: subgrid;
 }
 
 .day {
   background: var(--column-bg);
   border-radius: 6px;
-  padding: 8px;
-  min-height: 160px;
-  /* 空き領域を押すとタスクを追加できると分かるように */
-  cursor: pointer;
 }
 
 .day.today {
@@ -65,8 +86,17 @@ h1 {
 .day header {
   display: flex;
   gap: 6px;
-  align-items: baseline;
-  margin-bottom: 6px;
+  align-items: center;
+  height: var(--day-head-height);
+  padding: 0 8px;
+  /* 縦にスクロールしても上に残す．時間軸が透けないよう，列と同じ背景を塗る */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+  border-radius: 6px 6px 0 0;
+  /* 押すとタスクを追加できると分かるように */
+  cursor: pointer;
 }
 
 .day .weekday {
@@ -82,6 +112,45 @@ h1 {
   grid-column: 3;
   padding: 0 4px;
   color: var(--danger);
+}
+
+/* タスク一覧の段．見出しのすぐ下に固定し，時間軸だけがその下を流れるようにする．
+   高さに上限を付け，タスクの多い日があっても時間軸の見える範囲が狭くなりすぎないようにする */
+.day-tasks {
+  position: sticky;
+  top: var(--day-head-height);
+  z-index: 2;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0 8px 2px;
+  background: inherit;
+  /* 空き領域を押すとタスクを追加できると分かるように */
+  cursor: pointer;
+}
+
+/* 時刻の列．横にスクロールしても左に残す．曜日の列の見出しより手前に出す */
+.axis-column {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--bg);
+}
+
+/* 時刻の列の上の空き．曜日の見出し・タスク一覧と同じ位置に固定し，流れてきた時刻のラベルを隠す */
+.axis-head,
+.axis-tasks {
+  position: sticky;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.axis-head {
+  top: 0;
+  height: var(--day-head-height);
+}
+
+.axis-tasks {
+  top: var(--day-head-height);
 }
 
 .tasks {
@@ -128,6 +197,35 @@ h1 {
   justify-self: end;
   color: var(--text-sub);
   white-space: nowrap;
+}
+
+/* 1日ぶんの時間軸．高さは TimeGrid が 0:00〜24:00 の長さで指定する．
+   横線や予定のブロックを，この箱の上端からの距離で置く */
+.time-grid {
+  position: relative;
+  background: var(--card-bg);
+}
+
+.hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--grid-line);
+}
+
+/* 時刻のラベルの列．高さと位置の決め方は .time-grid と同じ */
+.time-axis {
+  position: relative;
+}
+
+/* ラベルは横線のすぐ下に置く．線の高さに中央を合わせると，0:00 のラベルの上半分が箱の外に出る */
+.hour-label {
+  position: absolute;
+  right: 6px;
+  padding-top: 2px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--text-date);
 }
 
 .add {
