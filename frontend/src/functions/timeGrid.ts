@@ -85,7 +85,10 @@ export function initialScrollMinutes(hours: WorkHours[]): number {
 export type Lane = {
   /** 左から何番目の列か（0 はじまり） */
   lane: number
-  /** その日の列の総数．予定の幅は，グリッドの幅をこの数で等分したものになる */
+  /**
+   * 時間帯が重なってつながっている予定の塊の中での，列の総数．
+   * 予定の幅は，グリッドの幅をこの数で等分したものになる
+   */
   lanes: number
 }
 
@@ -93,6 +96,8 @@ export type Lane = {
  * 同じ日の予定を，時間帯が重なるものどうしが別の列になるよう振り分ける．
  * 開始の早い順に見て，空いている列のうち一番左に入れる．どの列も塞がっていれば列を増やす．
  * 終了と開始が同じ時刻（10:00 終わりと 10:00 始まり）は，重なりと見なさない．
+ * 列の総数は，重なってつながっている予定の塊ごとに数える．
+ * 1日全体で数えると，どれとも重ならない予定まで細くなるため
  *
  * @param events 同じ日の予定．並び順は問わない
  * @returns 予定の id → 置き場所
@@ -101,23 +106,40 @@ export function assignLanes(events: FixedEvent[]): Map<number, Lane> {
   const sorted = [...events].sort(
     (a, b) => parseHHmm(a.startTime) - parseHHmm(b.startTime),
   )
+  const result = new Map<number, Lane>()
+  // 以下の3つは，いま見ている塊のぶん．塊が切れるたびに空に戻す
   // 各列に最後に入れた予定の終了時刻（分）．添字が列の番号
-  const laneEnds: number[] = []
-  const laneOfEvent = new Map<number, number>()
+  let laneEnds: number[] = []
+  let laneOfEvent = new Map<number, number>()
+  // 塊の中で一番遅い終了時刻（分）
+  let groupEnd = 0
+
+  /** いま見ている塊を締める．塊の予定に列の総数を付けて結果へ移す */
+  function closeGroup() {
+    for (const [id, lane] of laneOfEvent) {
+      result.set(id, { lane, lanes: laneEnds.length })
+    }
+    laneEnds = []
+    laneOfEvent = new Map()
+  }
+
   for (const event of sorted) {
     const start = parseHHmm(event.startTime)
+    const end = parseHHmm(event.endTime)
+    // 塊のどの予定よりも後に始まるなら，ここで塊が切れる
+    if (start >= groupEnd) {
+      closeGroup()
+    }
     // 前の予定がもう終わっている列を，左から探す
-    let lane = laneEnds.findIndex((end) => end <= start)
+    let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start)
     if (lane === -1) {
       lane = laneEnds.length
     }
-    laneEnds[lane] = parseHHmm(event.endTime)
+    laneEnds[lane] = end
     laneOfEvent.set(event.id, lane)
+    groupEnd = Math.max(groupEnd, end)
   }
-
-  const result = new Map<number, Lane>()
-  for (const [id, lane] of laneOfEvent) {
-    result.set(id, { lane, lanes: laneEnds.length })
-  }
+  // 最後の塊は，ループの中では締められない
+  closeGroup()
   return result
 }
