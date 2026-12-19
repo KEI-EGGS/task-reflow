@@ -24,8 +24,12 @@ import TimeAxis from './components/Week/TimeAxis'
 import TaskForm, { type Placement } from './components/Week/TaskForm'
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
+import Tabs from './components/Common/Tabs'
 import { useSnackbar } from './contexts/SnackbarProvider'
 import './App.css'
+
+/** 追加モーダルのタブ．何を追加するかを選ぶ */
+type AddTab = 'task' | 'event'
 
 /**
  * タスクや予定を，日付ごとに振り分ける．
@@ -66,6 +70,8 @@ function App() {
   const [now, setNow] = useState(() => new Date())
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
+  // 追加モーダルで選ばれているタブ
+  const [tab, setTab] = useState<AddTab>('task')
   // 詳細を開いている予定．null のとき詳細は閉じている
   const [selected, setSelected] = useState<FixedEvent | null>(null)
   const snackbar = useSnackbar()
@@ -143,6 +149,15 @@ function App() {
   }, [])
 
   /**
+   * 追加モーダルを開く．タブはタスクから始める．
+   * 前に開いたときのタブを引き継がないよう，置き場所と一緒にここで決める
+   */
+  function openAddModal(date: string) {
+    setPlacement({ date })
+    setTab('task')
+  }
+
+  /**
    * 追加に成功したときの反映．表示中の週の内ならその列に足し，
    * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
    */
@@ -203,7 +218,7 @@ function App() {
         {!isThisWeek && (
           <button onClick={() => setAnchor(new Date())}>今週へ</button>
         )}
-        <button onClick={() => setPlacement({ date: today })}>＋ 追加</button>
+        <button onClick={() => openAddModal(today)}>＋ 追加</button>
       </header>
 
       {loading && <p>読み込み中…</p>}
@@ -233,7 +248,7 @@ function App() {
               isToday={day === today}
               onToggleDone={toggleDone}
               onRemove={removeTask}
-              onAdd={(date) => setPlacement({ date })}
+              onAdd={openAddModal}
               onSelectEvent={setSelected}
             />
           ))}
@@ -241,12 +256,24 @@ function App() {
       </div>
 
       {placement && (
-        <Modal title="タスクを追加" onClose={() => setPlacement(null)}>
-          <TaskForm
-            placement={placement}
-            onCreated={handleTaskCreated}
-            onCancel={() => setPlacement(null)}
+        <Modal title="追加" onClose={() => setPlacement(null)}>
+          <Tabs
+            tabs={[
+              { key: 'task', label: 'タスク' },
+              { key: 'event', label: '予定' },
+            ]}
+            selected={tab}
+            onSelect={setTab}
           />
+          {tab === 'task' ? (
+            <TaskForm
+              placement={placement}
+              onCreated={handleTaskCreated}
+              onCancel={() => setPlacement(null)}
+            />
+          ) : (
+            <p>（予定のフォーム）</p>
+          )}
         </Modal>
       )}
 

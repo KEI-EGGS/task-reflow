@@ -1,0 +1,25 @@
+/* タブの並び．下の線の上に，選ばれたタブの線を重ねる */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.tabs-tab {
+  padding: 6px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  /* 並びの下の線に，自分の下の線をちょうど重ねる */
+  margin-bottom: -1px;
+  background: none;
+  font: inherit;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.tabs-tab.selected {
+  color: inherit;
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
