@@ -32,6 +32,8 @@ type Props = {
   onRemove: (task: Task) => void
   /** 見出しか，タスク一覧の空き領域がクリックされたとき．この列の日付を渡す */
   onAdd: (date: string) => void
+  /** 予定のブロックが押されたとき */
+  onSelectEvent: (event: FixedEvent) => void
 }
 
 /** 週表示の1列．上から，曜日の見出し・その日のタスクの一覧・時間軸を持つ */
@@ -46,6 +48,7 @@ function DayColumn({
   onToggleDone,
   onRemove,
   onAdd,
+  onSelectEvent,
 }: Props) {
   return (
     <section className={isToday ? 'day today' : 'day'}>
@@ -62,7 +65,12 @@ function DayColumn({
         />
       </div>
 
-      <TimeGrid events={events} workHours={workHours} nowMinutes={nowMinutes} />
+      <TimeGrid
+        events={events}
+        workHours={workHours}
+        nowMinutes={nowMinutes}
+        onSelectEvent={onSelectEvent}
+      />
     </section>
   )
 }

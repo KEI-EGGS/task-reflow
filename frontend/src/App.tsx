@@ -224,6 +224,7 @@ function App() {
               onToggleDone={toggleDone}
               onRemove={remove}
               onAdd={(date) => setPlacement({ date })}
+              onSelectEvent={() => {}}
             />
           ))}
         </div>

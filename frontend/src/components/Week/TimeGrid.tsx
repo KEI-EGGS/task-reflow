@@ -17,6 +17,8 @@ type Props = {
   workHours: WorkHours | undefined
   /** 現在時刻（0:00 からの分）．今日の列にだけ渡され，それ以外は undefined */
   nowMinutes: number | undefined
+  /** 予定のブロックが押されたとき */
+  onSelectEvent: (event: FixedEvent) => void
 }
 
 /**
@@ -24,7 +26,7 @@ type Props = {
  * 稼働時間があれば，その時間帯を明るい帯にする．その上に固定イベントのブロックを置き，
  * 今日の列には現在時刻の線も引く
  */
-function TimeGrid({ events, workHours, nowMinutes }: Props) {
+function TimeGrid({ events, workHours, nowMinutes, onSelectEvent }: Props) {
   // 時間帯の重なる予定を横に並べるための，予定ごとの置き場所
   const lanes = assignLanes(events)
 
@@ -55,7 +57,14 @@ function TimeGrid({ events, workHours, nowMinutes }: Props) {
         const lane = lanes.get(event.id)
         // assignLanes は渡した予定すべてに置き場所を返すので，無いことはない．型から undefined を外すための確認
         if (!lane) return null
-        return <EventBlock key={event.id} event={event} lane={lane} />
+        return (
+          <EventBlock
+            key={event.id}
+            event={event}
+            lane={lane}
+            onSelect={onSelectEvent}
+          />
+        )
       })}
       {/* 0:00 ちょうどは 0 で，そのまま条件にすると線が出ない．undefined かどうかで見る */}
       {nowMinutes !== undefined && (

@@ -15,6 +15,8 @@
   color: var(--event-text);
   font-size: 0.75rem;
   line-height: 1.3;
+  /* 押すと詳細が開くと分かるように */
+  cursor: pointer;
 }
 
 /* 繰り返しから作られた予定は，左端に帯を付ける */
