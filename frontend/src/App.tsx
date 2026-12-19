@@ -5,6 +5,7 @@ import {
   updateTask,
   type Task,
 } from './api/tasks'
+import { fetchFixedEventsInRange, type FixedEvent } from './api/fixedEvents'
 import { fetchWorkHours, type WorkHours } from './api/workHours'
 import {
   initialScrollMinutes,
@@ -26,17 +27,21 @@ import { useSnackbar } from './contexts/SnackbarProvider'
 import './App.css'
 
 /**
- * タスクを日付ごとに振り分ける．
- * API が scheduled_date 順で返すので，1周するだけで組める．
+ * タスクや予定を，日付ごとに振り分ける．
+ * 日付の入っている項目名が種類によって違うので，取り出し方を dateOf で受け取る
  */
-function groupByDate(tasks: Task[]): Map<string, Task[]> {
-  const byDate = new Map<string, Task[]>()
-  for (const task of tasks) {
-    const sameDay = byDate.get(task.scheduledDate)
+function groupByDate<T>(
+  items: T[],
+  dateOf: (item: T) => string,
+): Map<string, T[]> {
+  const byDate = new Map<string, T[]>()
+  for (const item of items) {
+    const date = dateOf(item)
+    const sameDay = byDate.get(date)
     if (sameDay) {
-      sameDay.push(task)
+      sameDay.push(item)
     } else {
-      byDate.set(task.scheduledDate, [task])
+      byDate.set(date, [item])
     }
   }
   return byDate
@@ -48,6 +53,9 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // 表示している週の固定イベント．タスクとは別に取るので，エラーも別に持つ
+  const [events, setEvents] = useState<FixedEvent[]>([])
+  const [eventsError, setEventsError] = useState<string | null>(null)
   // 曜日ごとの稼働時間．週を移動しても変わらないので，起動時に1回だけ取る
   const [workHours, setWorkHours] = useState<WorkHours[]>([])
   const [workHoursError, setWorkHoursError] = useState<string | null>(null)
@@ -61,7 +69,8 @@ function App() {
 
   const week = weekOf(anchor)
   const today = toISODate(now)
-  const byDate = groupByDate(tasks)
+  const tasksByDate = groupByDate(tasks, (task) => task.scheduledDate)
+  const eventsByDate = groupByDate(events, (event) => event.date)
   // 今日がこの週に含まれていれば「今週へ」は出さない
   const isThisWeek = week.days.includes(today)
 
@@ -71,6 +80,7 @@ function App() {
     let current = true
     setLoading(true)
     setError(null)
+    setEventsError(null)
     fetchTasksInRange(week.from, week.to)
       .then((fetched) => {
         if (current) setTasks(fetched)
@@ -80,6 +90,14 @@ function App() {
       })
       .finally(() => {
         if (current) setLoading(false)
+      })
+    // タスクとまとめて待たない．まとめると，片方の失敗でもう片方も表示できなくなる
+    fetchFixedEventsInRange(week.from, week.to)
+      .then((fetched) => {
+        if (current) setEvents(fetched)
+      })
+      .catch((e: Error) => {
+        if (current) setEventsError(e.message)
       })
     return () => {
       current = false
@@ -180,6 +198,7 @@ function App() {
 
       {loading && <p>読み込み中…</p>}
       {error && <p className="error">{error}</p>}
+      {eventsError && <p className="error">{eventsError}</p>}
       {workHoursError && <p className="error">{workHoursError}</p>}
 
       <div className="week-scroll" ref={scrollRef}>
@@ -195,8 +214,8 @@ function App() {
               key={day}
               date={day}
               dayIndex={dayIndex}
-              tasks={byDate.get(day) ?? []}
-              events={[]}
+              tasks={tasksByDate.get(day) ?? []}
+              events={eventsByDate.get(day) ?? []}
               workHours={workHours.find(
                 (h) => h.dayOfWeek === toDbDayOfWeek(dayIndex),
               )}
