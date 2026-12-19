@@ -4,6 +4,7 @@ import {
   hourLines,
   minutesToPx,
 } from '../../functions/timeGrid'
+import './TimeAxis.css'
 
 /**
  * 時間軸の左端に置く時刻のラベル．

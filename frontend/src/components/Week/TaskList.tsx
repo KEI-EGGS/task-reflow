@@ -1,4 +1,5 @@
 import type { Task } from '../../api/tasks'
+import './TaskList.css'
 
 type Props = {
   /** この日のタスク．position 順で渡される */

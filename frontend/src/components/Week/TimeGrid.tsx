@@ -8,6 +8,7 @@ import {
   parseHHmm,
 } from '../../functions/timeGrid'
 import EventBlock from './EventBlock'
+import './TimeGrid.css'
 
 type Props = {
   /** この日の固定イベント */

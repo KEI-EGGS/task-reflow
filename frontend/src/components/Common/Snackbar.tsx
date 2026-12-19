@@ -1,4 +1,5 @@
 import type { SnackbarAction } from '../../contexts/SnackbarProvider'
+import './Snackbar.css'
 
 type Props = {
   message: string

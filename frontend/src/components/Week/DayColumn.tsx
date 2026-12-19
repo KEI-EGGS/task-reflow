@@ -3,6 +3,7 @@ import type { Task } from '../../api/tasks'
 import type { WorkHours } from '../../api/workHours'
 import TaskList from './TaskList'
 import TimeGrid from './TimeGrid'
+import './DayColumn.css'
 
 /** 列の見出しに出す曜日．週は月曜はじまりで固定する */
 const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日']

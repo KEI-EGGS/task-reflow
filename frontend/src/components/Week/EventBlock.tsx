@@ -1,5 +1,6 @@
 import type { FixedEvent } from '../../api/fixedEvents'
 import { minutesToPx, parseHHmm, type Lane } from '../../functions/timeGrid'
+import './EventBlock.css'
 
 type Props = {
   event: FixedEvent

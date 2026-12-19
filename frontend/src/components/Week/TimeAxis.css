@@ -1,0 +1,14 @@
+/* 時刻のラベルの列．高さと位置の決め方は .time-grid と同じ */
+.time-axis {
+  position: relative;
+}
+
+/* ラベルは横線のすぐ下に置く．線の高さに中央を合わせると，0:00 のラベルの上半分が箱の外に出る */
+.hour-label {
+  position: absolute;
+  right: 6px;
+  padding-top: 2px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--text-date);
+}

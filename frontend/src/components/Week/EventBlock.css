@@ -1,0 +1,28 @@
+/* 固定イベントのブロック．位置と大きさは EventBlock が時刻と重なりから指定する */
+.event-block {
+  position: absolute;
+  /* 幅と高さに枠線を含める．含めないと，枠のぶんだけ隣の予定や次の時刻にはみ出す */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 4px;
+  /* 短い予定では文字が入りきらない．はみ出したぶんは切る */
+  overflow: hidden;
+  background: var(--event-bg);
+  /* 枠を背景と同じ白にして，隣り合うブロックの間に細い隙間があるように見せる */
+  border: 1px solid var(--card-bg);
+  border-radius: 4px;
+  color: var(--event-text);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* 繰り返しから作られた予定は，左端に帯を付ける */
+.event-block.recurring {
+  border-left: 3px solid var(--event-accent);
+}
+
+.event-title {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}

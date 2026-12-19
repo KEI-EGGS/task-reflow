@@ -1,0 +1,29 @@
+/* 1日ぶんの時間軸．高さは TimeGrid が 0:00〜24:00 の長さで指定する．
+   横線や予定のブロックを，この箱の上端からの距離で置く．
+   背景は塗らず，列の色をそのまま見せる．稼働時間の外と，未設定の曜日がこの色になる */
+.time-grid {
+  position: relative;
+}
+
+/* 稼働時間の帯．列の色より明るくして，作業する時間帯だと分かるようにする */
+.work-hours {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+}
+
+.hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--grid-line);
+}
+
+/* 現在時刻の線．1時間ごとの線より太くして，見分けが付くようにする */
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--today);
+}

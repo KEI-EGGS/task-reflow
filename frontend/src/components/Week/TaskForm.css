@@ -1,0 +1,45 @@
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-border);
+}
+
+.add label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.add input {
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.add button {
+  align-self: flex-start;
+  padding: 8px 20px;
+}
+
+/* 項目の下に出すエラーは，本文より小さく赤で */
+.add .error {
+  font-size: 0.85rem;
+}
+
+/* .add は画面下に置く前提で区切り線を付けていたので，モーダル内では外す */
+.modal .add {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
