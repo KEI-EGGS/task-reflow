@@ -22,6 +22,7 @@ import {
 import DayColumn from './components/Week/DayColumn'
 import TimeAxis from './components/Week/TimeAxis'
 import TaskForm, { type Placement } from './components/Week/TaskForm'
+import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
 import { useSnackbar } from './contexts/SnackbarProvider'
 import './App.css'
@@ -65,6 +66,8 @@ function App() {
   const [now, setNow] = useState(() => new Date())
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
+  // 詳細を開いている予定．null のとき詳細は閉じている
+  const [selected, setSelected] = useState<FixedEvent | null>(null)
   const snackbar = useSnackbar()
 
   const week = weekOf(anchor)
@@ -143,7 +146,7 @@ function App() {
    * 追加に成功したときの反映．表示中の週の内ならその列に足し，
    * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
    */
-  function handleCreated(created: Task) {
+  function handleTaskCreated(created: Task) {
     const inThisWeek =
       created.scheduledDate >= week.from && created.scheduledDate <= week.to
     if (inThisWeek) {
@@ -173,13 +176,20 @@ function App() {
     }
   }
 
-  async function remove(task: Task) {
+  async function removeTask(task: Task) {
     try {
       await deleteTask(task.id)
       setTasks(tasks.filter((t) => t.id !== task.id))
     } catch (e) {
       setError((e as Error).message)
     }
+  }
+
+  /** 予定の削除に成功したときの反映．一覧から除いて詳細を閉じ，通知で知らせる */
+  function handleEventDeleted(deleted: FixedEvent) {
+    setEvents(events.filter((e) => e.id !== deleted.id))
+    setSelected(null)
+    snackbar.show(`「${deleted.title}」を削除しました`)
   }
 
   return (
@@ -222,9 +232,9 @@ function App() {
               nowMinutes={day === today ? minutesOfDay(now) : undefined}
               isToday={day === today}
               onToggleDone={toggleDone}
-              onRemove={remove}
+              onRemove={removeTask}
               onAdd={(date) => setPlacement({ date })}
-              onSelectEvent={() => {}}
+              onSelectEvent={setSelected}
             />
           ))}
         </div>
@@ -234,9 +244,15 @@ function App() {
         <Modal title="タスクを追加" onClose={() => setPlacement(null)}>
           <TaskForm
             placement={placement}
-            onCreated={handleCreated}
+            onCreated={handleTaskCreated}
             onCancel={() => setPlacement(null)}
           />
+        </Modal>
+      )}
+
+      {selected && (
+        <Modal title={selected.title} onClose={() => setSelected(null)}>
+          <EventDetail event={selected} onDeleted={handleEventDeleted} />
         </Modal>
       )}
     </main>
