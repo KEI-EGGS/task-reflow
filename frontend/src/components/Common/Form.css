@@ -1,43 +1,35 @@
-.add {
+/* 入力欄を縦に並べるフォーム．項目は label で囲み，項目名・入力欄・エラーの順に置く */
+.form {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--card-border);
 }
 
-.add label {
+.form label {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 0.9rem;
 }
 
-.add input {
+.form input {
   padding: 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 6px;
   font: inherit;
 }
 
-.add button {
+.form button {
   align-self: flex-start;
   padding: 8px 20px;
 }
 
 /* 項目の下に出すエラーは，本文より小さく赤で */
-.add .error {
+.form .error {
   font-size: 0.85rem;
 }
 
-/* .add は画面下に置く前提で区切り線を付けていたので，モーダル内では外す */
-.modal .add {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-
+/* フォームの一番下に置く，キャンセルと送信のボタンの並び */
 .form-actions {
   display: flex;
   gap: 8px;

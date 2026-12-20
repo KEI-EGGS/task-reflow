@@ -6,7 +6,7 @@ import {
   type Task,
 } from '../../api/tasks'
 import type { Placement } from './placement'
-import './TaskForm.css'
+import '../Common/Form.css'
 
 type Props = {
   placement: Placement
@@ -51,7 +51,7 @@ function TaskForm({ placement, onCreated, onCancel }: Props) {
   }
 
   return (
-    <form className="add" onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       {error && <p className="error">{error}</p>}
 
       <label>

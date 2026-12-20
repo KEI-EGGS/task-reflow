@@ -6,7 +6,7 @@ import {
 import { ValidationError, type FieldErrors } from '../../api/tasks'
 import { DAY_MINUTES, formatHHmm, parseHHmm } from '../../functions/timeGrid'
 import type { Placement } from './placement'
-import './TaskForm.css'
+import '../Common/Form.css'
 import './EventForm.css'
 
 /** 置き場所に時刻が無いときの，開始時刻の初期値 */
@@ -66,7 +66,7 @@ function EventForm({ placement, onCreated, onCancel }: Props) {
   }
 
   return (
-    <form className="add" onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       {error && <p className="error">{error}</p>}
 
       <label>
