@@ -159,20 +159,41 @@ function App() {
     setTab('task')
   }
 
+  /** 日付（yyyy-MM-dd）が，表示中の週に入っているか */
+  function isInWeek(date: string): boolean {
+    return date >= week.from && date <= week.to
+  }
+
   /**
-   * 追加に成功したときの反映．表示中の週の内ならその列に足し，
+   * タスクの追加に成功したときの反映．表示中の週の内ならその列に足し，
    * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
    */
   function handleTaskCreated(created: Task) {
-    const inThisWeek =
-      created.scheduledDate >= week.from && created.scheduledDate <= week.to
-    if (inThisWeek) {
+    if (isInWeek(created.scheduledDate)) {
       setTasks([...tasks, created])
       snackbar.show(`${created.scheduledDate} に追加しました`)
     } else {
       snackbar.show(`${created.scheduledDate} に追加しました（表示中の週の外）`, {
         label: 'その週へ移動',
         onClick: () => setAnchor(fromISODate(created.scheduledDate)),
+      })
+    }
+    setPlacement(null)
+  }
+
+  /**
+   * 予定の追加に成功したときの反映．タスクのときと同じく，表示中の週の内なら一覧に足し，
+   * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
+   */
+  function handleEventCreated(created: FixedEvent) {
+    const when = `${created.date} ${created.startTime}`
+    if (isInWeek(created.date)) {
+      setEvents([...events, created])
+      snackbar.show(`${when} に予定を追加しました`)
+    } else {
+      snackbar.show(`${when} に予定を追加しました（表示中の週の外）`, {
+        label: 'その週へ移動',
+        onClick: () => setAnchor(fromISODate(created.date)),
       })
     }
     setPlacement(null)
@@ -276,7 +297,7 @@ function App() {
           ) : (
             <EventForm
               placement={placement}
-              onCreated={() => setPlacement(null)}
+              onCreated={handleEventCreated}
               onCancel={() => setPlacement(null)}
             />
           )}
