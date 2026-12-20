@@ -21,7 +21,9 @@ import {
 } from './functions/week'
 import DayColumn from './components/Week/DayColumn'
 import TimeAxis from './components/Week/TimeAxis'
-import TaskForm, { type Placement } from './components/Week/TaskForm'
+import TaskForm from './components/Week/TaskForm'
+import EventForm from './components/Week/EventForm'
+import type { Placement } from './components/Week/placement'
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
 import Tabs from './components/Common/Tabs'
@@ -272,7 +274,11 @@ function App() {
               onCancel={() => setPlacement(null)}
             />
           ) : (
-            <p>（予定のフォーム）</p>
+            <EventForm
+              placement={placement}
+              onCreated={() => setPlacement(null)}
+              onCancel={() => setPlacement(null)}
+            />
           )}
         </Modal>
       )}

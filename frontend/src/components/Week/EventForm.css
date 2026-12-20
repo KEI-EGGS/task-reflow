@@ -1,0 +1,9 @@
+/* 開始と終了を横に並べ，幅を半分ずつにする */
+.event-form-times {
+  display: flex;
+  gap: 12px;
+}
+
+.event-form-times label {
+  flex: 1;
+}

@@ -5,10 +5,8 @@ import {
   type FieldErrors,
   type Task,
 } from '../../api/tasks'
+import type { Placement } from './placement'
 import './TaskForm.css'
-
-/** モーダルを開くときに渡す「どこに置くか」．Phase B では startTime が増える */
-export type Placement = { date: string }
 
 type Props = {
   placement: Placement
