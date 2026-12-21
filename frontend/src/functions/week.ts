@@ -52,6 +52,9 @@ export function weekOf(date: Date): Week {
   return { days, from: days[0], to: days[6] }
 }
 
+/** 曜日の名前．画面上の順番（0:月曜 〜 6:日曜）で並べる */
+export const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日']
+
 /**
  * 画面上の順番（0:月曜 〜 6:日曜）を，曜日の番号（0:日曜 〜 6:土曜）にする．
  * 曜日の番号は DB・API・Date.getDay() で共通．画面の列だけが月曜はじまりで並ぶので，順番と番号がずれる

@@ -27,6 +27,7 @@ import type { Placement } from './components/Week/placement'
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
 import Tabs from './components/Common/Tabs'
+import SettingsPage from './components/Settings/SettingsPage'
 import { useSnackbar } from './contexts/SnackbarProvider'
 import './App.css'
 
@@ -57,13 +58,15 @@ function groupByDate<T>(
 function App() {
   // 表示している週を代表する日．← → でこの日を ±7 日ずらす
   const [anchor, setAnchor] = useState(() => new Date())
+  // 出している画面．画面は2つだけなので，ルータを入れずに state で切り替える
+  const [view, setView] = useState<'week' | 'settings'>('week')
   const [tasks, setTasks] = useState<Task[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   // 表示している週の固定イベント．タスクとは別に取るので，エラーも別に持つ
   const [events, setEvents] = useState<FixedEvent[]>([])
   const [eventsError, setEventsError] = useState<string | null>(null)
-  // 曜日ごとの稼働時間．週を移動しても変わらないので，起動時に1回だけ取る
+  // 曜日ごとの稼働時間．週を移動しても変わらないので，週の画面を出したときにだけ取る
   const [workHours, setWorkHours] = useState<WorkHours[]>([])
   const [workHoursError, setWorkHoursError] = useState<string | null>(null)
   // 縦横にスクロールする要素．開いたときの位置を合わせるために参照を持つ
@@ -117,6 +120,8 @@ function App() {
   }, [week.from, week.to])
 
   useEffect(() => {
+    // 設定画面では使わない．設定で変えた内容は，週の画面に戻ったときに取り直す
+    if (view !== 'week') return
     let current = true
     // 時間軸の上端に，稼働時間から決めた時刻が来るようにする．
     // 見出しとタスク一覧は上に固定されていて，時間軸はちょうどその高さぶん下から始まる．
@@ -130,6 +135,8 @@ function App() {
       .then((fetched) => {
         if (!current) return
         setWorkHours(fetched)
+        // 前の取得が失敗していた場合に，その文を消す
+        setWorkHoursError(null)
         scrollToStart(fetched)
       })
       .catch((e: Error) => {
@@ -142,7 +149,7 @@ function App() {
     return () => {
       current = false
     }
-  }, [])
+  }, [view])
 
   useEffect(() => {
     // 線の位置は分までしか見ないので，1分ごとで足りる
@@ -230,6 +237,14 @@ function App() {
     snackbar.show(`「${deleted.title}」を削除しました`)
   }
 
+  if (view === 'settings') {
+    return (
+      <main>
+        <SettingsPage onBack={() => setView('week')} />
+      </main>
+    )
+  }
+
   return (
     <main>
       <header className="week-nav">
@@ -242,6 +257,7 @@ function App() {
           <button onClick={() => setAnchor(new Date())}>今週へ</button>
         )}
         <button onClick={() => openAddModal({ date: today })}>＋ 追加</button>
+        <button onClick={() => setView('settings')}>設定</button>
       </header>
 
       {loading && <p>読み込み中…</p>}

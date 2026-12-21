@@ -1,0 +1,20 @@
+/* 7曜日を，週の画面と同じく横に等分して並べる */
+.work-hours-editor-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  /* 広い画面で列が間延びしないよう，幅に上限を付ける */
+  max-width: 840px;
+}
+
+/* 保存ボタンを，7列の右端にそろえて置く */
+.work-hours-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 840px;
+  margin-top: 16px;
+}
+
+.work-hours-editor-actions button {
+  padding: 8px 20px;
+}
