@@ -34,6 +34,8 @@ type Props = {
   onAdd: (date: string) => void
   /** 予定のブロックが押されたとき */
   onSelectEvent: (event: FixedEvent) => void
+  /** 時間軸の空いている所が押されたとき．この列の日付と，押された位置の時刻（HH:mm）を渡す */
+  onPickTime: (date: string, startTime: string) => void
 }
 
 /** 週表示の1列．上から，曜日の見出し・その日のタスクの一覧・時間軸を持つ */
@@ -49,6 +51,7 @@ function DayColumn({
   onRemove,
   onAdd,
   onSelectEvent,
+  onPickTime,
 }: Props) {
   return (
     <section className={isToday ? 'day today' : 'day'}>
@@ -70,6 +73,7 @@ function DayColumn({
         workHours={workHours}
         nowMinutes={nowMinutes}
         onSelectEvent={onSelectEvent}
+        onPickTime={(startTime) => onPickTime(date, startTime)}
       />
     </section>
   )

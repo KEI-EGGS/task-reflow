@@ -3,9 +3,12 @@ import type { WorkHours } from '../../api/workHours'
 import {
   DAY_MINUTES,
   assignLanes,
+  formatHHmm,
   hourLines,
   minutesToPx,
   parseHHmm,
+  pxToMinutes,
+  snapDown,
 } from '../../functions/timeGrid'
 import EventBlock from './EventBlock'
 import './TimeGrid.css'
@@ -19,6 +22,8 @@ type Props = {
   nowMinutes: number | undefined
   /** 予定のブロックが押されたとき */
   onSelectEvent: (event: FixedEvent) => void
+  /** 時間軸の空いている所が押されたとき．押された位置の時刻（HH:mm，30 分単位に切り捨て）を渡す */
+  onPickTime: (startTime: string) => void
 }
 
 /**
@@ -26,12 +31,30 @@ type Props = {
  * 稼働時間があれば，その時間帯を明るい帯にする．その上に固定イベントのブロックを置き，
  * 今日の列には現在時刻の線も引く
  */
-function TimeGrid({ events, workHours, nowMinutes, onSelectEvent }: Props) {
+function TimeGrid({
+  events,
+  workHours,
+  nowMinutes,
+  onSelectEvent,
+  onPickTime,
+}: Props) {
   // 時間帯の重なる予定を横に並べるための，予定ごとの置き場所
   const lanes = assignLanes(events)
 
+  /** 押された位置を時刻に直して知らせる */
+  function handleClick(e: React.MouseEvent<HTMLDivElement>) {
+    // 箱の上端からの距離．上端の位置は画面上の見えている位置なので，スクロールしていてもずれない．
+    // 横線や帯の上で押されても箱を基準にするため，target ではなく currentTarget を使う
+    const y = e.clientY - e.currentTarget.getBoundingClientRect().top
+    onPickTime(formatHHmm(snapDown(pxToMinutes(y))))
+  }
+
   return (
-    <div className="time-grid" style={{ height: minutesToPx(DAY_MINUTES) }}>
+    <div
+      className="time-grid"
+      style={{ height: minutesToPx(DAY_MINUTES) }}
+      onClick={handleClick}
+    >
       {/* 横線より先に置き，線が帯の上に描かれるようにする */}
       {workHours && (
         <div

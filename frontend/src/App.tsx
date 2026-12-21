@@ -151,12 +151,12 @@ function App() {
   }, [])
 
   /**
-   * 追加モーダルを開く．タブはタスクから始める．
+   * 追加モーダルを開く．最初のタブは，指定が無ければタスクにする．
    * 前に開いたときのタブを引き継がないよう，置き場所と一緒にここで決める
    */
-  function openAddModal(date: string) {
-    setPlacement({ date })
-    setTab('task')
+  function openAddModal(placement: Placement, tab: AddTab = 'task') {
+    setPlacement(placement)
+    setTab(tab)
   }
 
   /** 日付（yyyy-MM-dd）が，表示中の週に入っているか */
@@ -241,7 +241,7 @@ function App() {
         {!isThisWeek && (
           <button onClick={() => setAnchor(new Date())}>今週へ</button>
         )}
-        <button onClick={() => openAddModal(today)}>＋ 追加</button>
+        <button onClick={() => openAddModal({ date: today })}>＋ 追加</button>
       </header>
 
       {loading && <p>読み込み中…</p>}
@@ -271,8 +271,12 @@ function App() {
               isToday={day === today}
               onToggleDone={toggleDone}
               onRemove={removeTask}
-              onAdd={openAddModal}
+              onAdd={(date) => openAddModal({ date })}
               onSelectEvent={setSelected}
+              // 時間軸の上で押されたら，その時刻から始まる予定を足すものとして開く
+              onPickTime={(date, startTime) =>
+                openAddModal({ date, startTime }, 'event')
+              }
             />
           ))}
         </div>
