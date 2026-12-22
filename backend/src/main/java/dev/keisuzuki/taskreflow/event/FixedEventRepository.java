@@ -59,7 +59,7 @@ public class FixedEventRepository {
      * 単発の固定イベントを1件追加し，DB が確定させた値を含めて返す．
      * recurring_event_id は列に書かないので NULL（単発）になる．
      */
-    public FixedEvent insert(long userId, FixedEventCreateRequest request) {
+    public FixedEvent insert(long userId, FixedEventRequest request) {
         return jdbcClient.sql("""
                 INSERT INTO fixed_events (user_id, title, description, date, start_time, end_time)
                 VALUES (:userId, :title, :description, :date, :startTime, :endTime)

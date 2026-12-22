@@ -52,7 +52,7 @@ public class RecurringEventController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RecurringEvent create(@Valid @RequestBody RecurringEventCreateRequest request) {
+    public RecurringEvent create(@Valid @RequestBody RecurringEventRequest request) {
         // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
         if (!request.endTime().isAfter(request.startTime())) {
             throw new InvalidTimeRangeException();

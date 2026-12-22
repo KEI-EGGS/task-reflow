@@ -28,8 +28,8 @@ export async function fetchFixedEventsInRange(
   return res.json()
 }
 
-/** 単発の固定イベントの作成時に送る本文．id・userId はサーバーが決めるので送らない */
-export type FixedEventCreateRequest = {
+/** 単発の固定イベントの作成時と更新時に送る本文．id・userId はサーバーが決めるので送らない */
+export type FixedEventRequest = {
   title: string
   description: string | null
   date: string
@@ -39,7 +39,7 @@ export type FixedEventCreateRequest = {
 
 /** 単発の固定イベントを1件追加し，DB が確定させた値を含む予定を返す */
 export async function createFixedEvent(
-  req: FixedEventCreateRequest,
+  req: FixedEventRequest,
 ): Promise<FixedEvent> {
   const res = await fetch(`${BASE}/fixed-events`, {
     method: 'POST',

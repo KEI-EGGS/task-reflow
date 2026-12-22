@@ -7,7 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalTime;
 
 /**
- * 繰り返しイベントの作成リクエストの本文．クライアントが決めてよい項目だけを持つ．
+ * 繰り返しイベントを作成・更新するリクエストの本文．クライアントが決めてよい項目だけを持つ．
+ * 作成と更新で項目も検証も同じなので，1つの型を両方で使う．
  *
  * <p>generatedUntil は受け取らない．どこまで実体を生成したかはサーバーが管理する．
  * 終了が開始より後であることは，2つの項目にまたがる条件なのでコントローラが検査する．
@@ -18,7 +19,7 @@ import java.time.LocalTime;
  * @param startTime   開始時刻．"HH:mm" 形式
  * @param endTime     終了時刻．"HH:mm" 形式
  */
-public record RecurringEventCreateRequest(
+public record RecurringEventRequest(
     @NotBlank(message = "予定の名前を入力してください")
     String title,
 

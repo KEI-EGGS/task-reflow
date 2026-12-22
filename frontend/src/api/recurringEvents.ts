@@ -22,8 +22,8 @@ export async function fetchRecurringEvents(): Promise<RecurringEvent[]> {
   return res.json()
 }
 
-/** 繰り返しイベントの作成時に送る本文．id・userId はサーバーが決めるので送らない */
-export type RecurringEventCreateRequest = {
+/** 繰り返しイベントの作成時と更新時に送る本文．id・userId はサーバーが決めるので送らない */
+export type RecurringEventRequest = {
   title: string
   description: string | null
   dayOfWeek: number
@@ -36,7 +36,7 @@ export type RecurringEventCreateRequest = {
  * 各週の予定はここでは作られない．固定イベントを期間で取得したときに，サーバーが生成する．
  */
 export async function createRecurringEvent(
-  req: RecurringEventCreateRequest,
+  req: RecurringEventRequest,
 ): Promise<RecurringEvent> {
   const res = await fetch(`${BASE}/recurring-events`, {
     method: 'POST',

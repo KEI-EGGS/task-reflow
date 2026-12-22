@@ -70,7 +70,7 @@ public class FixedEventController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public FixedEvent create(@Valid @RequestBody FixedEventCreateRequest request) {
+    public FixedEvent create(@Valid @RequestBody FixedEventRequest request) {
         // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
         if (!request.endTime().isAfter(request.startTime())) {
             throw new InvalidTimeRangeException();

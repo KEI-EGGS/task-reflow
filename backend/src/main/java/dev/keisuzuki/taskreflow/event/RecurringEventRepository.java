@@ -54,7 +54,7 @@ public class RecurringEventRepository {
      * 繰り返しイベントの定義を1件追加し，DB が確定させた値を含めて返す．
      * generated_until は列に書かないので NULL（実体を未生成）で始まる．
      */
-    public RecurringEvent insert(long userId, RecurringEventCreateRequest request) {
+    public RecurringEvent insert(long userId, RecurringEventRequest request) {
         return jdbcClient.sql("""
                 INSERT INTO recurring_events (user_id, title, description, day_of_week, start_time, end_time)
                 VALUES (:userId, :title, :description, :dayOfWeek, :startTime, :endTime)
