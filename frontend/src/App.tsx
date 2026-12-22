@@ -89,6 +89,9 @@ function App() {
   const isThisWeek = week.days.includes(today)
 
   useEffect(() => {
+    // 設定画面では使わない．設定で足したり消したりした繰り返しの予定は，
+    // 週の画面に戻ったときに取り直すと反映される
+    if (view !== 'week') return
     // 週を素早く切り替えると取得が並走し，返る順番は保証されない．
     // この effect が最新かどうかを印として持ち，古い応答では state を触らない
     let current = true
@@ -116,8 +119,9 @@ function App() {
     return () => {
       current = false
     }
-    // week は毎回新しいオブジェクトになるので，中身の文字列を依存に使う
-  }, [week.from, week.to])
+    // week は毎回新しいオブジェクトになるので，中身の文字列を依存に使う．
+    // view を入れるのは，設定から戻ったときにも走らせるため
+  }, [week.from, week.to, view])
 
   useEffect(() => {
     // 設定画面では使わない．設定で変えた内容は，週の画面に戻ったときに取り直す

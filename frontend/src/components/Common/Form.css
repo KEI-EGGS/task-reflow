@@ -12,7 +12,8 @@
   font-size: 0.9rem;
 }
 
-.form input {
+.form input,
+.form select {
   padding: 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 6px;
@@ -27,6 +28,16 @@
 /* 項目の下に出すエラーは，本文より小さく赤で */
 .form .error {
   font-size: 0.85rem;
+}
+
+/* 2つの項目を横に並べ，幅を半分ずつにする．開始と終了の時刻に使う */
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-row label {
+  flex: 1;
 }
 
 /* フォームの一番下に置く，キャンセルと送信のボタンの並び */
