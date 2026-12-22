@@ -225,7 +225,9 @@ function App() {
     }
   }
 
+  /** タスクの × が押されたとき．確認してから削除し，通ったら一覧から外す */
   async function removeTask(task: Task) {
+    if (!window.confirm(`「${task.title}」を削除しますか？`)) return
     try {
       await deleteTask(task.id)
       setTasks(tasks.filter((t) => t.id !== task.id))
