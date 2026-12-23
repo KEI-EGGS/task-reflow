@@ -30,6 +30,13 @@
   font-size: 0.85rem;
 }
 
+/* 入力欄の上に出す注意書き．本文より小さく，控えめな色で */
+.form-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
 /* 2つの項目を横に並べ，幅を半分ずつにする．開始と終了の時刻に使う */
 .form-row {
   display: flex;

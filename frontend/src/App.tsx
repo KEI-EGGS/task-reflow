@@ -5,7 +5,11 @@ import {
   updateTask,
   type Task,
 } from './api/tasks'
-import { fetchFixedEventsInRange, type FixedEvent } from './api/fixedEvents'
+import {
+  createFixedEvent,
+  fetchFixedEventsInRange,
+  type FixedEvent,
+} from './api/fixedEvents'
 import { fetchWorkHours, type WorkHours } from './api/workHours'
 import {
   initialScrollMinutes,
@@ -23,7 +27,10 @@ import DayColumn from './components/Week/DayColumn'
 import TimeAxis from './components/Week/TimeAxis'
 import TaskForm from './components/Week/TaskForm'
 import EventForm from './components/Week/EventForm'
-import type { Placement } from './components/Week/placement'
+import {
+  toEventFormValues,
+  type Placement,
+} from './components/Week/placement'
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
 import Tabs from './components/Common/Tabs'
@@ -322,8 +329,10 @@ function App() {
             />
           ) : (
             <EventForm
-              placement={placement}
-              onCreated={handleEventCreated}
+              initial={toEventFormValues(placement)}
+              save={createFixedEvent}
+              submitLabel="追加"
+              onSaved={handleEventCreated}
               onCancel={() => setPlacement(null)}
             />
           )}
