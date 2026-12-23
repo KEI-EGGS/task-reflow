@@ -57,6 +57,30 @@ export async function createFixedEvent(
 }
 
 /**
+ * 固定イベントを1件，送った内容に書き換え，書き換えた後の予定を返す．
+ * 繰り返しから生成された予定を指定すると，その日の1件だけが変わり，
+ * 繰り返しとの繋がりが外れる（返る予定の recurringEventId は null）．
+ */
+export async function updateFixedEvent(
+  id: number,
+  req: FixedEventRequest,
+): Promise<FixedEvent> {
+  const res = await fetch(`${BASE}/fixed-events/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  // 400 のときだけ本文が {項目名: メッセージ} なので，専用の例外に詰め替える
+  if (res.status === 400) {
+    throw new ValidationError(await res.json())
+  }
+  if (!res.ok) {
+    throw new Error(`予定の更新に失敗しました（${res.status}）`)
+  }
+  return res.json()
+}
+
+/**
  * 固定イベントを1件削除する．成功しても本文は返らない（204）．
  * 繰り返しから生成された予定を指定しても，その日の1件だけが消える（定義と他の週の予定は残る）．
  */

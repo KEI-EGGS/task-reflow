@@ -54,6 +54,29 @@ export async function createRecurringEvent(
 }
 
 /**
+ * 繰り返しイベントの定義を1件，送った内容に書き換え，書き換えた後の定義を返す．
+ * 今日以降の予定も新しい内容になる．今日より前の予定は変わらない．
+ */
+export async function updateRecurringEvent(
+  id: number,
+  req: RecurringEventRequest,
+): Promise<RecurringEvent> {
+  const res = await fetch(`${BASE}/recurring-events/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  // 400 のときだけ本文が {項目名: メッセージ} なので，専用の例外に詰め替える
+  if (res.status === 400) {
+    throw new ValidationError(await res.json())
+  }
+  if (!res.ok) {
+    throw new Error(`繰り返しの予定の更新に失敗しました（${res.status}）`)
+  }
+  return res.json()
+}
+
+/**
  * 繰り返しイベントの定義を1件削除する．成功しても本文は返らない（204）．
  * 今日以降の予定も一緒に消える．今日より前の予定は，単発の予定として残る．
  */
