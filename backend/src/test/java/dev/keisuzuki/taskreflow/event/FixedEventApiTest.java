@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 /**
- * 固定イベント API の，期間での取得・単発の追加・1件の削除を確かめる．
+ * 固定イベント API の，期間での取得・単発の追加・1件の更新・1件の削除を確かめる．
  * 繰り返しイベントの定義から実体を生成する動きは，ここでは扱わない．
  */
 @DisplayName("固定イベント API")
@@ -162,6 +163,131 @@ class FixedEventApiTest extends ApiTestBase {
 
             mockMvc.perform(get("/api/fixed-events?from=2026-06-02&to=2026-06-02"))
                     .andExpect(jsonPath("$", hasSize(0)));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/fixed-events/{id}")
+    class UpdateFixedEvent {
+
+        @Test
+        @DisplayName("指定した1件を送った内容に書き換え，他の予定は変えない")
+        void updatesOnlyTheGivenEvent() throws Exception {
+            insertFixedEvent(null, "歯医者", "2026-06-02", "10:00", "11:00");
+            insertFixedEvent(null, "面接", "2026-06-03", "14:00", "15:00");
+
+            mockMvc.perform(put("/api/fixed-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "歯医者（再診）", "description": "保険証を持っていく",
+                                     "date": "2026-06-04", "startTime": "16:00", "endTime": "16:30"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1))
+                    .andExpect(jsonPath("$.title").value("歯医者（再診）"))
+                    .andExpect(jsonPath("$.description").value("保険証を持っていく"))
+                    .andExpect(jsonPath("$.date").value("2026-06-04"))
+                    .andExpect(jsonPath("$.startTime").value("16:00"))
+                    .andExpect(jsonPath("$.endTime").value("16:30"));
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].title").value("面接"))
+                    .andExpect(jsonPath("$[0].startTime").value("14:00"))
+                    .andExpect(jsonPath("$[1].title").value("歯医者（再診）"));
+        }
+
+        @Test
+        @DisplayName("繰り返し由来の予定を書き換えると，定義から切り離されて単発になり，他の週の予定は変わらない")
+        void detachesGeneratedEventFromDefinition() throws Exception {
+            insertRecurringEvent();
+            insertFixedEvent(1L, "毎週のゼミ", "2026-06-01", "13:00", "15:00");
+            insertFixedEvent(1L, "毎週のゼミ", "2026-06-08", "13:00", "15:00");
+
+            mockMvc.perform(put("/api/fixed-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "毎週のゼミ", "date": "2026-06-01",
+                                     "startTime": "15:00", "endTime": "17:00"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.recurringEventId").value(nullValue()));
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].startTime").value("15:00"))
+                    .andExpect(jsonPath("$[0].recurringEventId").value(nullValue()))
+                    .andExpect(jsonPath("$[1].startTime").value("13:00"))
+                    .andExpect(jsonPath("$[1].recurringEventId").value(1));
+        }
+
+        @Test
+        @DisplayName("繰り返し由来の予定を別の日へ動かしても，元の日に予定は作り直されない")
+        void doesNotRegenerateOnOriginalDate() throws Exception {
+            insertRecurringEvent();
+            insertFixedEvent(1L, "毎週のゼミ", "2026-06-01", "13:00", "15:00");
+
+            mockMvc.perform(put("/api/fixed-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "毎週のゼミ", "date": "2026-06-02",
+                                     "startTime": "13:00", "endTime": "15:00"}
+                                    """))
+                    .andExpect(status().isOk());
+
+            // 元の日（6/1）は生成済みの期間の中．取得し直しても，そこに実体は増えない
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-02"));
+        }
+
+        @Test
+        @DisplayName("存在しない id なら 404 を返す")
+        void returnsNotFoundForUnknownId() throws Exception {
+            mockMvc.perform(put("/api/fixed-events/999")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "歯医者", "date": "2026-06-02",
+                                     "startTime": "10:00", "endTime": "11:00"}
+                                    """))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.message").exists());
+        }
+
+        @Test
+        @DisplayName("終了が開始より前なら 400 を返し，終了時刻の項目にメッセージを付けて，何も変えない")
+        void rejectsEndTimeBeforeStartTime() throws Exception {
+            insertFixedEvent(null, "歯医者", "2026-06-02", "10:00", "11:00");
+
+            mockMvc.perform(put("/api/fixed-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "歯医者", "date": "2026-06-02",
+                                     "startTime": "12:00", "endTime": "11:00"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.endTime").exists());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-02&to=2026-06-02"))
+                    .andExpect(jsonPath("$[0].startTime").value("10:00"));
+        }
+
+        @Test
+        @DisplayName("名前が空白だけなら 400 を返し，名前の項目にメッセージを付けて，何も変えない")
+        void rejectsBlankTitle() throws Exception {
+            insertFixedEvent(null, "歯医者", "2026-06-02", "10:00", "11:00");
+
+            mockMvc.perform(put("/api/fixed-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "  ", "date": "2026-06-02",
+                                     "startTime": "10:00", "endTime": "11:00"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").exists());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-02&to=2026-06-02"))
+                    .andExpect(jsonPath("$[0].title").value("歯医者"));
         }
     }
 

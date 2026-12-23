@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 固定イベント（動かせない予定の実体）の取得・追加・削除を受け付ける HTTP の窓口．
+ * 固定イベント（動かせない予定の実体）の取得・追加・更新・削除を受け付ける HTTP の窓口．
  */
 @RestController
 @RequestMapping("/api/fixed-events")
@@ -71,11 +72,22 @@ public class FixedEventController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public FixedEvent create(@Valid @RequestBody FixedEventRequest request) {
-        // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
-        if (!request.endTime().isAfter(request.startTime())) {
-            throw new InvalidTimeRangeException();
-        }
+        requireEndAfterStart(request);
         return fixedEventRepository.insert(DEV_USER_ID, request);
+    }
+
+    /**
+     * 固定イベントを1件，送られた内容に書き換えて返す．
+     * 繰り返し由来の実体を指定すると，その日の1件だけが変わり，定義から切り離されて単発の予定になる．
+     *
+     * @throws InvalidTimeRangeException 終了が開始以前のとき
+     * @throws EventNotFoundException    指定した ID の予定が無いとき
+     */
+    @PutMapping("/{id}")
+    public FixedEvent update(@PathVariable long id, @Valid @RequestBody FixedEventRequest request) {
+        requireEndAfterStart(request);
+        return fixedEventRepository.update(DEV_USER_ID, id, request)
+                .orElseThrow(() -> new EventNotFoundException(id));
     }
 
     /**
@@ -89,6 +101,18 @@ public class FixedEventController {
     public void delete(@PathVariable long id) {
         if (!fixedEventRepository.delete(DEV_USER_ID, id)) {
             throw new EventNotFoundException(id);
+        }
+    }
+
+    /**
+     * 終了が開始より後であることを確かめる．追加と更新の両方で使う．
+     *
+     * @throws InvalidTimeRangeException 終了が開始以前のとき
+     */
+    private static void requireEndAfterStart(FixedEventRequest request) {
+        // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
+        if (!request.endTime().isAfter(request.startTime())) {
+            throw new InvalidTimeRangeException();
         }
     }
 }

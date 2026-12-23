@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -74,6 +75,39 @@ public class FixedEventRepository {
                 .param("endTime", request.endTime())
                 .query(FIXED_EVENT_MAPPER)
                 .single();
+    }
+
+    /**
+     * 固定イベントを1件，送られた内容に書き換える．
+     *
+     * <p>繰り返し由来の実体だった場合は，同じ文で定義から切り離し，単発の予定にする．
+     * 紐づけたままだと，後で定義を編集したときに，この1件に加えた変更が上書きされる．
+     * 日付を変えたときに，同じ定義の別の実体と UNIQUE (recurring_event_id, date) で当たることも無くなる．
+     * 単発の予定はもともと NULL なので，読んでから分岐せず，常に NULL を書く．
+     *
+     * <p>他人の予定を書き換えられないよう，id だけでなく user_id でも絞る．
+     *
+     * @return 書き換えた後の予定．該当する行が無ければ空
+     */
+    public Optional<FixedEvent> update(long userId, long id, FixedEventRequest request) {
+        return jdbcClient.sql("""
+                UPDATE fixed_events
+                   SET title = :title, description = :description, date = :date,
+                       start_time = :startTime, end_time = :endTime,
+                       recurring_event_id = NULL
+                 WHERE id = :id AND user_id = :userId
+                RETURNING id, user_id, title, description, recurring_event_id,
+                          date, start_time, end_time, created_at
+                """)
+                .param("title", request.title())
+                .param("description", request.description())
+                .param("date", request.date())
+                .param("startTime", request.startTime())
+                .param("endTime", request.endTime())
+                .param("id", id)
+                .param("userId", userId)
+                .query(FIXED_EVENT_MAPPER)
+                .optional();
     }
 
     /**
