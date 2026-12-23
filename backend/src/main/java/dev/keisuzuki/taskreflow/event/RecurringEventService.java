@@ -83,6 +83,42 @@ public class RecurringEventService {
     }
 
     /**
+     * 繰り返しイベントの定義を書き換える．生成済みの実体は，今日を境に扱いを分ける．
+     * 今日より前の実体には触らず，今日以降の実体を新しい内容に合わせる．
+     *
+     * <p>合わせ方は，曜日が変わるかどうかで分ける．
+     * 変わらなければ，今ある実体の名前や時刻をその場で書き換える．利用者が1件だけ消した日は消えたまま残る．
+     * 変わるなら，今日以降の実体を消して，生成済みの印を昨日に戻す．次に実体を生成するとき，
+     * 今日から新しい曜日で作られる．
+     * 実体の日付をずらす方法は採らない．ずらした先が今日より前になることや，
+     * 今日より前に残した実体と同じ日になって UNIQUE (recurring_event_id, date) に当たることがあるため．
+     *
+     * <p>定義の書き換えを最後に行う．返す定義に，戻した後の生成済みの印が入るようにするため．
+     * 一連の書き込みを1つのトランザクションで行う．途中で失敗したときは全部を取り消し，
+     * 実体だけが新しい内容になって定義が古いまま残る状態を作らない．
+     *
+     * @return 書き換えた後の定義
+     * @throws EventNotFoundException 指定した ID の定義が無いとき
+     */
+    @Transactional
+    public RecurringEvent update(long userId, long id, RecurringEventRequest request) {
+        RecurringEvent current = recurringEventRepository.findById(userId, id)
+                .orElseThrow(() -> new EventNotFoundException(id));
+        // 実体の書き込みと印の書き込みが別々に今日を取ると，日付が変わる瞬間に，
+        // 今日の実体を消したのに起点が明日になり，今日の分が作られないことがある
+        LocalDate today = appClock.today();
+        if (current.dayOfWeek() == request.dayOfWeek()) {
+            fixedEventRepository.updateGeneratedFrom(userId, id, today, request);
+        } else {
+            fixedEventRepository.deleteGeneratedFrom(userId, id, today);
+            recurringEventRepository.rewindGeneratedUntil(id, today.minusDays(1));
+        }
+        // 直前に読めているので，ここで空になることは通常無い．読んでから書くまでの間に消された場合に備える
+        return recurringEventRepository.update(userId, id, request)
+                .orElseThrow(() -> new EventNotFoundException(id));
+    }
+
+    /**
      * start 以降で，曜日が dayOfWeek に一致する最初の日を返す．start 自身が一致すれば start．
      *
      * @param dayOfWeek 0:日曜 〜 6:土曜

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -51,6 +52,25 @@ public class RecurringEventRepository {
     }
 
     /**
+     * 繰り返しイベントの定義を1件返す．
+     * 他人の定義を読めないよう，id だけでなく user_id でも絞る．
+     *
+     * @return 該当する定義．無ければ空
+     */
+    public Optional<RecurringEvent> findById(long userId, long id) {
+        return jdbcClient.sql("""
+                SELECT id, user_id, title, description, day_of_week,
+                       start_time, end_time, generated_until, created_at
+                  FROM recurring_events
+                 WHERE id = :id AND user_id = :userId
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .query(RECURRING_EVENT_MAPPER)
+                .optional();
+    }
+
+    /**
      * 繰り返しイベントの定義を1件追加し，DB が確定させた値を含めて返す．
      * generated_until は列に書かないので NULL（実体を未生成）で始まる．
      */
@@ -69,6 +89,34 @@ public class RecurringEventRepository {
                 .param("endTime", request.endTime())
                 .query(RECURRING_EVENT_MAPPER)
                 .single();
+    }
+
+    /**
+     * 繰り返しイベントの定義を1件，送られた内容に書き換える．
+     * 書き換えるのは定義だけで，生成済みの実体には触らない．
+     * generated_until も変えない．どこまで実体を生成したかは，内容とは別に管理する．
+     * 他人の定義を書き換えられないよう，id だけでなく user_id でも絞る．
+     *
+     * @return 書き換えた後の定義．該当する行が無ければ空
+     */
+    public Optional<RecurringEvent> update(long userId, long id, RecurringEventRequest request) {
+        return jdbcClient.sql("""
+                UPDATE recurring_events
+                   SET title = :title, description = :description, day_of_week = :dayOfWeek,
+                       start_time = :startTime, end_time = :endTime
+                 WHERE id = :id AND user_id = :userId
+                RETURNING id, user_id, title, description, day_of_week,
+                          start_time, end_time, generated_until, created_at
+                """)
+                .param("title", request.title())
+                .param("description", request.description())
+                .param("dayOfWeek", request.dayOfWeek())
+                .param("startTime", request.startTime())
+                .param("endTime", request.endTime())
+                .param("id", id)
+                .param("userId", userId)
+                .query(RECURRING_EVENT_MAPPER)
+                .optional();
     }
 
     /**
@@ -103,6 +151,28 @@ public class RecurringEventRepository {
                    AND (generated_until IS NULL OR generated_until < :to)
                 """)
                 .param("to", to)
+                .param("id", id)
+                .update();
+    }
+
+    /**
+     * 「この日まで実体を生成済み」の印を yesterday にする．次に実体を生成するとき，起点が今日になる．
+     * 曜日を変えた定義について，今日以降の実体を新しい曜日で作り直させるために使う．
+     *
+     * <p>印が yesterday より前だった定義も yesterday にする．その間の過去の日に，
+     * 新しい曜日の実体を作らせないため．
+     * 一度も生成していない定義（NULL）は NULL のままにする．作り直す実体がまだ無く，起点はもともと今日．
+     *
+     * @param yesterday 今日の前の日
+     */
+    public void rewindGeneratedUntil(long id, LocalDate yesterday) {
+        jdbcClient.sql("""
+                UPDATE recurring_events
+                   SET generated_until = :yesterday
+                 WHERE id = :id
+                   AND generated_until IS NOT NULL
+                """)
+                .param("yesterday", yesterday)
                 .param("id", id)
                 .update();
     }

@@ -8,13 +8,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 繰り返しイベント（毎週の予定の定義）の取得・追加・削除を受け付ける HTTP の窓口．
+ * 繰り返しイベント（毎週の予定の定義）の取得・追加・更新・削除を受け付ける HTTP の窓口．
  */
 @RestController
 @RequestMapping("/api/recurring-events")
@@ -53,11 +54,22 @@ public class RecurringEventController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RecurringEvent create(@Valid @RequestBody RecurringEventRequest request) {
-        // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
-        if (!request.endTime().isAfter(request.startTime())) {
-            throw new InvalidTimeRangeException();
-        }
+        requireEndAfterStart(request);
         return recurringEventRepository.insert(DEV_USER_ID, request);
+    }
+
+    /**
+     * 繰り返しイベントの定義を1件，送られた内容に書き換えて返す．
+     * 今日以降の実体も新しい内容になる．今日より前の実体は変わらない．
+     *
+     * @throws InvalidTimeRangeException 終了が開始以前のとき
+     * @throws EventNotFoundException    指定した ID の定義が無いとき
+     */
+    @PutMapping("/{id}")
+    public RecurringEvent update(
+            @PathVariable long id, @Valid @RequestBody RecurringEventRequest request) {
+        requireEndAfterStart(request);
+        return recurringEventService.update(DEV_USER_ID, id, request);
     }
 
     /**
@@ -70,5 +82,17 @@ public class RecurringEventController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {
         recurringEventService.delete(DEV_USER_ID, id);
+    }
+
+    /**
+     * 終了が開始より後であることを確かめる．追加と更新の両方で使う．
+     *
+     * @throws InvalidTimeRangeException 終了が開始以前のとき
+     */
+    private static void requireEndAfterStart(RecurringEventRequest request) {
+        // 同じ時刻（長さ 0 の予定）も弾くので，isBefore ではなく「後でない」で判定する
+        if (!request.endTime().isAfter(request.startTime())) {
+            throw new InvalidTimeRangeException();
+        }
     }
 }

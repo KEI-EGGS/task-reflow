@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,10 +17,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 /**
- * 繰り返しイベント API の一覧・作成・削除と，定義から予定の実体を生成する動きを確かめる．
+ * 繰り返しイベント API の一覧・作成・更新・削除と，定義から予定の実体を生成する動きを確かめる．
  */
 @DisplayName("繰り返しイベント API")
 class RecurringEventApiTest extends ApiTestBase {
+
+    /** 更新で送る本文．名前と時刻を変え，曜日は水曜（3）にする． */
+    private static final String WEDNESDAY_AFTERNOON = """
+            {"title": "研究会", "dayOfWeek": 3, "startTime": "14:00", "endTime": "16:00"}
+            """;
+
+    /** 更新で送る本文．名前と時刻を変え，曜日は金曜（5）にする． */
+    private static final String FRIDAY_AFTERNOON = """
+            {"title": "研究会", "dayOfWeek": 5, "startTime": "14:00", "endTime": "16:00"}
+            """;
 
     @Nested
     @DisplayName("GET /api/recurring-events")
@@ -213,6 +224,264 @@ class RecurringEventApiTest extends ApiTestBase {
             mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"))
                     .andExpect(jsonPath("$", hasSize(1)))
                     .andExpect(jsonPath("$[0].date").value("2026-06-10"));
+        }
+    }
+
+    @Nested
+    @DisplayName("PUT /api/recurring-events/{id}")
+    class UpdateRecurringEvent {
+
+        @Test
+        @DisplayName("定義を送った内容に書き換えて返す")
+        void updatesDefinition() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "研究会", "description": "3階の会議室",
+                                     "dayOfWeek": 3, "startTime": "14:00", "endTime": "16:00"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1))
+                    .andExpect(jsonPath("$.title").value("研究会"))
+                    .andExpect(jsonPath("$.description").value("3階の会議室"))
+                    .andExpect(jsonPath("$.dayOfWeek").value(3))
+                    .andExpect(jsonPath("$.startTime").value("14:00"))
+                    .andExpect(jsonPath("$.endTime").value("16:00"));
+
+            mockMvc.perform(get("/api/recurring-events"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].title").value("研究会"));
+        }
+
+        @Test
+        @DisplayName("曜日を変えなければ，今日の予定と先の予定を，繋がりを保ったまま新しい名前と時刻にする")
+        void rewritesEventsFromToday() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"));
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(WEDNESDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-03"))
+                    .andExpect(jsonPath("$[0].title").value("研究会"))
+                    .andExpect(jsonPath("$[0].startTime").value("14:00"))
+                    .andExpect(jsonPath("$[0].endTime").value("16:00"))
+                    .andExpect(jsonPath("$[0].recurringEventId").value(1))
+                    .andExpect(jsonPath("$[1].date").value("2026-06-10"))
+                    .andExpect(jsonPath("$[1].startTime").value("14:00"));
+        }
+
+        @Test
+        @DisplayName("曜日を変えなければ，今日より前の予定は変えない")
+        void keepsPastEventsWhenDayIsSame() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            insertFixedEvent(1L, "ゼミ", "2026-05-27");
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(WEDNESDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-05-25&to=2026-05-31"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].title").value("ゼミ"))
+                    .andExpect(jsonPath("$[0].startTime").value("13:00"))
+                    .andExpect(jsonPath("$[0].recurringEventId").value(1));
+        }
+
+        @Test
+        @DisplayName("曜日を変えなければ，1件だけ消した予定は復活しない")
+        void keepsDeletedOccurrenceDeletedWhenDayIsSame() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"));
+            // 最初に生成された予定（06-03）の id は 1
+            mockMvc.perform(delete("/api/fixed-events/1"));
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(WEDNESDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-10"))
+                    .andExpect(jsonPath("$[0].startTime").value("14:00"));
+        }
+
+        @Test
+        @DisplayName("繰り返しから切り離した予定と，単発の予定には触らない")
+        void leavesDetachedAndSingleEventsUntouched() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"));
+            // 生成された予定（06-03，id は 1）を1件だけ書き換え，定義から切り離す
+            mockMvc.perform(put("/api/fixed-events/1")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                            {"title": "ゼミ（教室変更）", "date": "2026-06-03",
+                             "startTime": "10:00", "endTime": "12:00"}
+                            """));
+            insertFixedEvent(null, "歯医者", "2026-06-04");
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(WEDNESDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].title").value("ゼミ（教室変更）"))
+                    .andExpect(jsonPath("$[0].startTime").value("10:00"))
+                    .andExpect(jsonPath("$[1].title").value("歯医者"))
+                    .andExpect(jsonPath("$[1].startTime").value("13:00"));
+        }
+
+        @Test
+        @DisplayName("曜日を変えると，今日以降の元の曜日の予定を消し，次の取得で新しい曜日に生成する")
+        void movesEventsFromTodayToNewDay() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"));
+
+            // 生成済みの印は，昨日（今日 06-03 の前の日）に戻る
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(FRIDAY_AFTERNOON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.dayOfWeek").value(5))
+                    .andExpect(jsonPath("$.generatedUntil").value("2026-06-02"));
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-14"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-05"))
+                    .andExpect(jsonPath("$[0].title").value("研究会"))
+                    .andExpect(jsonPath("$[0].startTime").value("14:00"))
+                    .andExpect(jsonPath("$[0].recurringEventId").value(1))
+                    .andExpect(jsonPath("$[1].date").value("2026-06-12"));
+        }
+
+        @Test
+        @DisplayName("新しい曜日が今日なら，今日の予定を生成する")
+        void generatesTodaysEventWhenNewDayIsToday() throws Exception {
+            insertRecurringEvent("バイト", 5, "18:00", "22:00");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"));
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(WEDNESDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-03"));
+        }
+
+        @Test
+        @DisplayName("曜日を変えても，今日より前の予定は元の曜日のまま残す")
+        void keepsPastEventsOnOldDay() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            insertFixedEvent(1L, "ゼミ", "2026-05-27");
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"));
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(FRIDAY_AFTERNOON))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/api/fixed-events?from=2026-05-25&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(2)))
+                    .andExpect(jsonPath("$[0].date").value("2026-05-27"))
+                    .andExpect(jsonPath("$[0].title").value("ゼミ"))
+                    .andExpect(jsonPath("$[0].startTime").value("13:00"))
+                    .andExpect(jsonPath("$[1].date").value("2026-06-05"));
+        }
+
+        @Test
+        @DisplayName("生成済みの印が昨日より前でも，今日より前の日に新しい曜日の予定を生成しない")
+        void doesNotGenerateNewDayBeforeToday() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            // しばらく取得していなかった定義．印は 2 週間前で止まっている
+            jdbcClient.sql("UPDATE recurring_events SET generated_until = '2026-05-20' WHERE id = 1")
+                    .update();
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(FRIDAY_AFTERNOON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.generatedUntil").value("2026-06-02"));
+
+            // 印と今日の間にある金曜（05-22，05-29）には生成しない
+            mockMvc.perform(get("/api/fixed-events?from=2026-05-18&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-05"));
+        }
+
+        @Test
+        @DisplayName("まだ予定を生成していない定義は，曜日を変えても，生成済みの印を付けない")
+        void keepsGeneratedUntilNullForUnexpandedDefinition() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(FRIDAY_AFTERNOON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.generatedUntil").value(nullValue()));
+        }
+
+        @Test
+        @DisplayName("存在しない id なら 404 を返し，何も変えない")
+        void returnsNotFoundAndChangesNothing() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            insertFixedEvent(1L, "ゼミ", "2026-06-03");
+
+            mockMvc.perform(put("/api/recurring-events/999")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(FRIDAY_AFTERNOON))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.message").exists());
+
+            assertUnchanged();
+        }
+
+        @Test
+        @DisplayName("終了が開始より前，または曜日が 0〜6 の外なら 400 を返し，何も変えない")
+        void rejectsInvalidBodyAndChangesNothing() throws Exception {
+            insertRecurringEvent("ゼミ", 3, "13:00", "15:00");
+            insertFixedEvent(1L, "ゼミ", "2026-06-03");
+
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "研究会", "dayOfWeek": 5,
+                                     "startTime": "16:00", "endTime": "14:00"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.endTime").exists());
+            mockMvc.perform(put("/api/recurring-events/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"title": "研究会", "dayOfWeek": 7,
+                                     "startTime": "14:00", "endTime": "16:00"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.dayOfWeek").exists());
+
+            assertUnchanged();
+        }
+
+        /** 水曜のゼミの定義と，06-03 の予定が，用意したときのまま残っていることを確かめる． */
+        private void assertUnchanged() throws Exception {
+            mockMvc.perform(get("/api/recurring-events"))
+                    .andExpect(jsonPath("$[0].title").value("ゼミ"))
+                    .andExpect(jsonPath("$[0].dayOfWeek").value(3));
+            mockMvc.perform(get("/api/fixed-events?from=2026-06-01&to=2026-06-07"))
+                    .andExpect(jsonPath("$", hasSize(1)))
+                    .andExpect(jsonPath("$[0].date").value("2026-06-03"))
+                    .andExpect(jsonPath("$[0].title").value("ゼミ"));
         }
     }
 

@@ -155,6 +155,36 @@ public class FixedEventRepository {
     }
 
     /**
+     * 指定した定義から生成された実体のうち，today 以降のものを，定義の新しい内容に書き換える．
+     * 書き換えるのは名前・補足・開始・終了だけで，日付は変えない．曜日が変わらない編集で使う．
+     *
+     * <p>今ある行をその場で書き換えるので，利用者が1件だけ消した日は消えたまま残る．
+     * 定義から切り離された実体は recurring_event_id が NULL なので，対象に入らない．
+     *
+     * @param recurringEventId 生成元の定義の ID
+     * @param today            この日以降（この日を含む）を書き換える
+     */
+    public void updateGeneratedFrom(
+            long userId, long recurringEventId, LocalDate today, RecurringEventRequest request) {
+        jdbcClient.sql("""
+                UPDATE fixed_events
+                   SET title = :title, description = :description,
+                       start_time = :startTime, end_time = :endTime
+                 WHERE recurring_event_id = :recurringEventId
+                   AND user_id = :userId
+                   AND date >= :today
+                """)
+                .param("title", request.title())
+                .param("description", request.description())
+                .param("startTime", request.startTime())
+                .param("endTime", request.endTime())
+                .param("recurringEventId", recurringEventId)
+                .param("userId", userId)
+                .param("today", today)
+                .update();
+    }
+
+    /**
      * 指定した定義から生成された実体のうち，today 以降のものを削除する．
      *
      * @param recurringEventId 生成元の定義の ID
