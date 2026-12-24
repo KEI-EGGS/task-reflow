@@ -3,10 +3,15 @@ import {
   createRecurringEvent,
   deleteRecurringEvent,
   fetchRecurringEvents,
+  updateRecurringEvent,
   type RecurringEvent,
 } from '../../api/recurringEvents'
 import { useSnackbar } from '../../contexts/SnackbarProvider'
-import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
+import {
+  WEEKDAY_LABELS,
+  fromDbDayOfWeek,
+  toDbDayOfWeek,
+} from '../../functions/week'
 import Modal from '../Common/Modal'
 import RecurringEventCard from './RecurringEventCard'
 import RecurringEventForm, {
@@ -21,6 +26,19 @@ const NEW_EVENT_VALUES: RecurringEventFormValues = {
   endTime: '10:00',
   title: '',
   description: '',
+}
+
+/** 定義を，編集のフォームを開いたときの初期値に直す */
+function toFormValues(event: RecurringEvent): RecurringEventFormValues {
+  return {
+    // 定義の曜日は 0:日曜 〜 6:土曜．フォームは画面上の順番で持つので直す
+    dayIndex: fromDbDayOfWeek(event.dayOfWeek),
+    startTime: event.startTime,
+    endTime: event.endTime,
+    title: event.title,
+    // 説明なしは null で届く．入力欄は文字列しか持てないので，空文字にする
+    description: event.description ?? '',
+  }
 }
 
 /** ある曜日（画面上の順番．0:月曜 〜 6:日曜）の予定を，開始時刻の早い順で返す */
@@ -45,6 +63,8 @@ function RecurringEventBoard() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   // 追加のモーダルを開いているか
   const [adding, setAdding] = useState(false)
+  // 編集のモーダルで開いている定義．閉じている間は null
+  const [editing, setEditing] = useState<RecurringEvent | null>(null)
   const snackbar = useSnackbar()
 
   useEffect(() => {
@@ -70,7 +90,19 @@ function RecurringEventBoard() {
     snackbar.show(`「${created.title}」を追加しました`)
   }
 
-  /** カードの × が押されたとき．確認してから削除し，通ったら一覧から外す */
+  /** 更新に成功したときの反映．同じ id の定義を差し替えてモーダルを閉じ，通知で知らせる */
+  function handleUpdated(updated: RecurringEvent) {
+    // 取得が済むまではカードが出ないので，null のまま呼ばれることはない．型から null を外すための確認
+    if (!events) return
+    setEvents(events.map((e) => (e.id === updated.id ? updated : e)))
+    setEditing(null)
+    snackbar.show(`「${updated.title}」を更新しました`)
+  }
+
+  /**
+   * 編集のモーダルで「削除」が押されたとき．確認してから削除し，通ったら一覧から外す．
+   * 通っても失敗しても，モーダルは閉じる
+   */
   async function handleDelete(event: RecurringEvent) {
     // 取得が済むまではカードが出ないので，null のまま呼ばれることはない．型から null を外すための確認
     if (!events) return
@@ -79,6 +111,8 @@ function RecurringEventBoard() {
     )
     if (!ok) return
     setDeleteError(null)
+    // 失敗のメッセージは7列の上に出る．モーダルを開いたままだと，その下に隠れて読めない
+    setEditing(null)
     try {
       await deleteRecurringEvent(event.id)
       setEvents(events.filter((e) => e.id !== event.id))
@@ -105,7 +139,7 @@ function RecurringEventBoard() {
               <RecurringEventCard
                 key={event.id}
                 event={event}
-                onDelete={handleDelete}
+                onSelect={setEditing}
               />
             ))}
           </div>
@@ -120,6 +154,20 @@ function RecurringEventBoard() {
             submitLabel="追加"
             onSaved={handleCreated}
             onCancel={() => setAdding(false)}
+          />
+        </Modal>
+      )}
+
+      {editing && (
+        <Modal title="繰り返し予定を編集" onClose={() => setEditing(null)}>
+          <RecurringEventForm
+            initial={toFormValues(editing)}
+            save={(req) => updateRecurringEvent(editing.id, req)}
+            submitLabel="保存"
+            note="今日以降の予定が変わります．過去の予定は変わりません．"
+            onDelete={() => handleDelete(editing)}
+            onSaved={handleUpdated}
+            onCancel={() => setEditing(null)}
           />
         </Modal>
       )}

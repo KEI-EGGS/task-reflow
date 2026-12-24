@@ -1,22 +1,21 @@
-/* 毎週の予定のカード．週の画面の，繰り返しの予定のブロックと同じ色にする */
+/* 毎週の予定のカード．週の画面の，繰り返しの予定のブロックと同じ色にする．予定名と時刻を縦に積む */
 .recurring-event-card {
   display: flex;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 4px 2px 4px 6px;
-  background: var(--event-bg);
+  flex-direction: column;
+  padding: 4px 6px;
+  /* button の既定の枠を消してから，左端の帯だけを付ける */
+  border: none;
   border-left: 3px solid var(--event-accent);
   border-radius: 4px;
+  background: var(--event-bg);
   color: var(--event-text);
+  /* button は既定で文字の種類を引き継がない．引き継がせてから，大きさだけ小さくする */
+  font: inherit;
   font-size: 0.8rem;
   line-height: 1.3;
-}
-
-/* 予定名と時刻を縦に積む．× を右端に残し，残りの幅を使う */
-.recurring-event-card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  text-align: left;
+  /* 押すと編集が開くと分かるように */
+  cursor: pointer;
   /* 長い予定名で，カードが列の幅を押し広げないようにする */
   min-width: 0;
 }
@@ -24,13 +23,4 @@
 .recurring-event-card-title {
   font-weight: bold;
   overflow-wrap: anywhere;
-}
-
-.recurring-event-card-delete {
-  padding: 0 4px;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
 }
