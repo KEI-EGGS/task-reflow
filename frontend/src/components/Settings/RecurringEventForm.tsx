@@ -1,25 +1,56 @@
 import { useState } from 'react'
-import {
-  createRecurringEvent,
-  type RecurringEvent,
+import type {
+  RecurringEvent,
+  RecurringEventRequest,
 } from '../../api/recurringEvents'
 import { ValidationError, type FieldErrors } from '../../api/tasks'
 import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
 import '../Common/Form.css'
 
+/** フォームの入力欄の値．曜日は画面上の順番（0:月曜 〜 6:日曜），説明は未入力を空文字で持つ */
+export type RecurringEventFormValues = {
+  dayIndex: number
+  startTime: string
+  endTime: string
+  title: string
+  description: string
+}
+
 type Props = {
-  onCreated: (event: RecurringEvent) => void
+  /** 開いたときに入力欄へ入れておく値 */
+  initial: RecurringEventFormValues
+  /** 保存の通信．追加か更新かは親が決めて渡す */
+  save: (req: RecurringEventRequest) => Promise<RecurringEvent>
+  /** 送信ボタンの文言．「追加」「保存」など */
+  submitLabel: string
+  /** 入力欄の上に出す注意書き．無ければ出さない */
+  note?: string
+  /** 「削除」が押されたとき．渡されなければ，削除のボタンを出さない */
+  onDelete?: () => void
+  /** 保存に成功したとき．サーバーが返した定義を渡す */
+  onSaved: (event: RecurringEvent) => void
   onCancel: () => void
 }
 
-/** 毎週の予定を1件追加するフォーム */
-function RecurringEventForm({ onCreated, onCancel }: Props) {
+/**
+ * 毎週の予定1件の入力フォーム．追加にも編集にも使う．
+ * 入力を集めて save を呼び，検証エラーを項目の下に出す．どの通信をするかは知らない
+ */
+function RecurringEventForm({
+  initial,
+  save,
+  submitLabel,
+  note,
+  onDelete,
+  onSaved,
+  onCancel,
+}: Props) {
   // 曜日は画面上の順番（0:月曜 〜 6:日曜）で持ち，送るときにサーバーの番号へ直す
-  const [dayIndex, setDayIndex] = useState(0)
-  const [startTime, setStartTime] = useState('09:00')
-  const [endTime, setEndTime] = useState('10:00')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [dayIndex, setDayIndex] = useState(initial.dayIndex)
+  const [startTime, setStartTime] = useState(initial.startTime)
+  const [endTime, setEndTime] = useState(initial.endTime)
+  const [title, setTitle] = useState(initial.title)
+  const [description, setDescription] = useState(initial.description)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -30,14 +61,14 @@ function RecurringEventForm({ onCreated, onCancel }: Props) {
     setFieldErrors({})
     setError(null)
     try {
-      const created = await createRecurringEvent({
+      const saved = await save({
         title,
         description: description === '' ? null : description,
         dayOfWeek: toDbDayOfWeek(dayIndex),
         startTime,
         endTime,
       })
-      onCreated(created)
+      onSaved(saved)
     } catch (e) {
       // 400 のときは閉じない．項目ごとのメッセージを出して直してもらう
       if (e instanceof ValidationError) {
@@ -53,6 +84,7 @@ function RecurringEventForm({ onCreated, onCancel }: Props) {
   return (
     <form className="form" onSubmit={handleSubmit}>
       {error && <p className="error">{error}</p>}
+      {note && <p className="form-note">{note}</p>}
 
       <label>
         曜日
@@ -114,11 +146,21 @@ function RecurringEventForm({ onCreated, onCancel }: Props) {
       </label>
 
       <div className="form-actions">
+        {onDelete && (
+          <button
+            type="button"
+            className="form-actions-delete"
+            onClick={onDelete}
+            disabled={saving}
+          >
+            削除
+          </button>
+        )}
         <button type="button" onClick={onCancel}>
           キャンセル
         </button>
         <button type="submit" disabled={saving}>
-          {saving ? '追加中…' : '追加'}
+          {saving ? `${submitLabel}中…` : submitLabel}
         </button>
       </div>
     </form>

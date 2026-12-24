@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  createRecurringEvent,
   deleteRecurringEvent,
   fetchRecurringEvents,
   type RecurringEvent,
@@ -8,8 +9,19 @@ import { useSnackbar } from '../../contexts/SnackbarProvider'
 import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
 import Modal from '../Common/Modal'
 import RecurringEventCard from './RecurringEventCard'
-import RecurringEventForm from './RecurringEventForm'
+import RecurringEventForm, {
+  type RecurringEventFormValues,
+} from './RecurringEventForm'
 import './RecurringEventBoard.css'
+
+/** 追加のフォームを開いたときの初期値．月曜の 9:00〜10:00 で，名前と説明は空 */
+const NEW_EVENT_VALUES: RecurringEventFormValues = {
+  dayIndex: 0,
+  startTime: '09:00',
+  endTime: '10:00',
+  title: '',
+  description: '',
+}
 
 /** ある曜日（画面上の順番．0:月曜 〜 6:日曜）の予定を，開始時刻の早い順で返す */
 function eventsOfDay(
@@ -103,7 +115,10 @@ function RecurringEventBoard() {
       {adding && (
         <Modal title="繰り返し予定を追加" onClose={() => setAdding(false)}>
           <RecurringEventForm
-            onCreated={handleCreated}
+            initial={NEW_EVENT_VALUES}
+            save={createRecurringEvent}
+            submitLabel="追加"
+            onSaved={handleCreated}
             onCancel={() => setAdding(false)}
           />
         </Modal>

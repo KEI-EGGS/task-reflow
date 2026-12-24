@@ -53,3 +53,9 @@
   gap: 8px;
   justify-content: flex-end;
 }
+
+/* 並びの左端に離して置く削除のボタン．取り消せないので，ほかのボタンと色を変える */
+.form-actions-delete {
+  margin-right: auto;
+  color: var(--danger);
+}
