@@ -27,14 +27,16 @@ ToDo リストと違い，稼働時間と固定イベントの**合間にタス�
 ### 予定
 
 - 単発の予定は，追加モーダルの「予定」タブか，時間軸の空いている所を押して追加する．押した位置の時刻（30 分単位）が開始に入る
-- ブロックを押すと詳細が開き，そこから削除できる
+- ブロックを押すと詳細が開き，そこから編集と削除ができる．削除は確認してから消す
 - 毎週の予定（繰り返し予定）は設定画面で登録する．各週の予定は，その週を開いたときにサーバーが作る
+- 繰り返し予定から作られた予定を週の画面で編集すると，その日の 1 件だけが変わり，毎週の予定からは外れる
+- 繰り返し予定を編集すると，今日以降の予定が新しい内容になる．過去の予定は変わらない
 - 繰り返し予定を消すと，今日以降の予定が消える．過去の分は単発の予定として残る
 
 ### 設定
 
 - 稼働時間：曜日ごとに「作業する」かどうかと開始・終了を 7 列で編集し，1 つのボタンでまとめて保存する
-- 繰り返し予定：曜日ごとの 7 列にカードで並ぶ．追加と削除ができる
+- 繰り返し予定：曜日ごとの 7 列にカードで並ぶ．「＋ 追加」で足し，カードを押すと編集と削除ができる
 
 ### 共通
 
@@ -69,10 +71,12 @@ DELETE /api/work-hours/{dayOfWeek}   その曜日を未設定に戻す
 
 GET    /api/fixed-events?from=&to=   期間の予定一覧．繰り返し予定をこの期間まで展開してから返す
 POST   /api/fixed-events             単発の予定を追加
+PUT    /api/fixed-events/{id}        その 1 件だけ更新．繰り返し由来なら定義から切り離して単発にする
 DELETE /api/fixed-events/{id}        その 1 件だけ削除（繰り返し由来でも同じ）
 
 GET    /api/recurring-events         繰り返し予定の定義の一覧
 POST   /api/recurring-events         定義を追加
+PUT    /api/recurring-events/{id}    定義と今日以降の予定を更新．曜日が変わるときは今日以降を作り直す
 DELETE /api/recurring-events/{id}    定義と今日以降の予定を削除．過去の予定は単発として残す
 ```
 
@@ -87,7 +91,7 @@ src/
 ├── functions/week.ts       週の計算（月曜はじまり・ローカル日付で組み立てる）と曜日の変換
 ├── functions/timeGrid.ts   時間軸の計算（時刻と高さの変換・重なる予定の横の割り当て）
 ├── components/Week/        DayColumn ・ TaskList ・ TimeGrid ・ EventBlock ・ 追加と詳細のフォーム
-├── components/Settings/    SettingsPage ・ 稼働時間の編集 ・ 繰り返し予定の一覧と追加
+├── components/Settings/    SettingsPage ・ 稼働時間の編集 ・ 繰り返し予定の一覧と追加・編集
 ├── components/Common/      Modal ・ Tabs ・ Snackbar ・ フォームの共通の見た目
 └── contexts/               SnackbarProvider（通知を 1 か所で持ち useSnackbar() で出す）
 ```
