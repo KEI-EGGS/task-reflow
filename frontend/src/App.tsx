@@ -217,6 +217,24 @@ function App() {
     setPlacement(null)
   }
 
+  /**
+   * 予定の更新に成功したときの反映．日付が表示中の週の内なら同じ id の予定を差し替え，
+   * 外へ動いたなら一覧から外して，通知のボタンでその週へ移れるようにする
+   */
+  function handleEventUpdated(updated: FixedEvent) {
+    if (isInWeek(updated.date)) {
+      setEvents(events.map((e) => (e.id === updated.id ? updated : e)))
+      snackbar.show(`「${updated.title}」を更新しました`)
+    } else {
+      setEvents(events.filter((e) => e.id !== updated.id))
+      snackbar.show(`「${updated.title}」を更新しました（表示中の週の外）`, {
+        label: 'その週へ移動',
+        onClick: () => setAnchor(fromISODate(updated.date)),
+      })
+    }
+    setSelected(null)
+  }
+
   /** チェックの付け外し．todo ⇄ done を入れ替えて PUT する */
   async function toggleDone(task: Task) {
     try {
@@ -341,7 +359,11 @@ function App() {
 
       {selected && (
         <Modal title={selected.title} onClose={() => setSelected(null)}>
-          <EventDetail event={selected} onDeleted={handleEventDeleted} />
+          <EventDetail
+            event={selected}
+            onUpdated={handleEventUpdated}
+            onDeleted={handleEventDeleted}
+          />
         </Modal>
       )}
     </main>

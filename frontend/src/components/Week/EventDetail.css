@@ -24,10 +24,14 @@
 .event-detail-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+
+.event-detail-actions button {
+  padding: 8px 20px;
 }
 
 /* 削除は取り消せないので，ほかのボタンと色を変える */
-.event-detail-actions button {
-  padding: 8px 20px;
+.event-detail-delete {
   color: var(--danger);
 }
