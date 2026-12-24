@@ -1,0 +1,48 @@
+.day {
+  background: var(--column-bg);
+  border-radius: 6px;
+}
+
+.day.today {
+  background: var(--today-bg);
+  outline: 2px solid var(--today);
+}
+
+.day header {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: var(--day-head-height);
+  padding: 0 8px;
+  /* 縦にスクロールしても上に残す．時間軸が透けないよう，列と同じ背景を塗る */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+  border-radius: 6px 6px 0 0;
+  /* 押すとタスクを追加できると分かるように */
+  cursor: pointer;
+}
+
+.day .weekday {
+  font-weight: bold;
+}
+
+.day .date {
+  font-size: 0.85rem;
+  color: var(--text-date);
+}
+
+/* タスク一覧の段．見出しのすぐ下に固定し，時間軸だけがその下を流れるようにする．
+   高さに上限を付け，タスクの多い日があっても時間軸の見える範囲が狭くなりすぎないようにする */
+.day-tasks {
+  position: sticky;
+  top: var(--day-head-height);
+  z-index: 2;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0 8px 2px;
+  background: inherit;
+  /* 空き領域を押すとタスクを追加できると分かるように */
+  cursor: pointer;
+}

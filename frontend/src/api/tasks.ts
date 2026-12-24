@@ -1,5 +1,5 @@
 // バックエンドの URL．開発中は Vite のプロキシ経由なので同一オリジンとして書ける
-const BASE = '/api'
+export const BASE = '/api'
 
 /** tasks テーブルの1行．バックエンドの Task レコードと対応する */
 export type Task = {

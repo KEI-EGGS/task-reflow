@@ -1,0 +1,39 @@
+/* 項目名と値を，2列に並べる */
+.event-detail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.event-detail dt {
+  color: var(--text-sub);
+}
+
+.event-detail dd {
+  margin: 0;
+  /* 説明に長い語や URL があっても，モーダルからはみ出さないよう折り返す */
+  overflow-wrap: anywhere;
+}
+
+.event-detail-note {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.event-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.event-detail-actions button {
+  padding: 8px 20px;
+}
+
+/* 削除は取り消せないので，ほかのボタンと色を変える */
+.event-detail-delete {
+  /* 並びの左端に離して置く．編集のボタンと隣り合うと，押し間違いやすい */
+  margin-right: auto;
+  color: var(--danger);
+}

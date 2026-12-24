@@ -5,9 +5,8 @@ import {
   type FieldErrors,
   type Task,
 } from '../../api/tasks'
-
-/** モーダルを開くときに渡す「どこに置くか」．Phase B では startTime が増える */
-export type Placement = { date: string }
+import type { Placement } from './placement'
+import '../Common/Form.css'
 
 type Props = {
   placement: Placement
@@ -52,7 +51,7 @@ function TaskForm({ placement, onCreated, onCancel }: Props) {
   }
 
   return (
-    <form className="add" onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       {error && <p className="error">{error}</p>}
 
       <label>

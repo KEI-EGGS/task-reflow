@@ -1,0 +1,51 @@
+.day .remove {
+  grid-column: 3;
+  padding: 0 4px;
+  color: var(--danger);
+}
+
+.tasks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* 列幅が約140pxしかないので，1行に収めず2行に分ける．
+   1行目＝チェックとタスク名，2行目＝所要時間と削除 */
+.tasks li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  background: var(--card-bg);
+  font-size: 0.9rem;
+}
+
+/* タスク名は1行目の残り幅を全部使う．長い語でも列からはみ出さないよう折り返す */
+.tasks .title {
+  grid-column: 2 / 4;
+  overflow-wrap: anywhere;
+}
+
+/* 完了したタスクは薄くして打ち消し線を引く */
+.tasks li.done .title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.remove {
+  padding: 2px 10px;
+  font-size: 0.85rem;
+}
+
+/* 2行目の右側．チェックボックスの下は空ける */
+.minutes {
+  grid-column: 2;
+  justify-self: end;
+  color: var(--text-sub);
+  white-space: nowrap;
+}

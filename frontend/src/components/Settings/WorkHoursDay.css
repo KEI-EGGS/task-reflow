@@ -1,0 +1,39 @@
+/* 1曜日の列．曜日・チェック・開始・終了を縦に積む */
+.work-hours-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* 並べたときに，列の幅が中身に押されて不ぞろいにならないようにする */
+  min-width: 0;
+}
+
+.work-hours-day-label {
+  font-weight: 600;
+}
+
+.work-hours-day-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.work-hours-day input[type='time'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 4px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.work-hours-day-tilde {
+  color: var(--text-sub);
+  line-height: 1;
+}
+
+.work-hours-day .error {
+  margin: 0;
+  font-size: 0.85rem;
+}

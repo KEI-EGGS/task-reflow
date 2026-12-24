@@ -1,0 +1,40 @@
+/* 画面全体を覆う背景．クリックで閉じる */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  /* 縦は中央にせず，上から決まった位置に置く．
+     中央に置くと，中身の高さが変わるたびに上端が動く */
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 16px 16px;
+}
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 8px;
+  padding: 20px 24px;
+  width: 100%;
+  max-width: 420px;
+  /* 上の空き（10vh）と下の空き（16px）を引いた残り．これを超えたら中でスクロールする */
+  max-height: calc(90vh - 16px);
+  overflow-y: auto;
+}
+
+.modal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-head h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.modal-close {
+  padding: 0 8px;
+  font-size: 1.1rem;
+}

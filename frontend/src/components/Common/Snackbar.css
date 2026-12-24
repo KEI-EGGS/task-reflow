@@ -1,0 +1,26 @@
+/* 画面左下の通知．モーダル（.overlay）より手前に出す */
+.snackbar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--snackbar-bg);
+  color: var(--on-dark);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px var(--snackbar-shadow);
+}
+.snackbar-action {
+  color: var(--today); /* 「今日」の色と同じ．操作できることを示す */
+  background: none;
+  border: none;
+  font-weight: bold;
+}
+.snackbar-close {
+  color: var(--text-muted);
+  background: none;
+  border: none;
+}
