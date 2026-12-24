@@ -90,15 +90,15 @@ function EventDetail({ event, onUpdated, onDeleted }: Props) {
         </p>
       )}
       <div className="event-detail-actions">
-        <button onClick={() => setEditing(true)} disabled={deleting}>
-          編集
-        </button>
         <button
           className="event-detail-delete"
           onClick={handleDelete}
           disabled={deleting}
         >
           {isRecurring ? 'この日だけ削除' : '削除'}
+        </button>
+        <button onClick={() => setEditing(true)} disabled={deleting}>
+          編集
         </button>
       </div>
     </div>

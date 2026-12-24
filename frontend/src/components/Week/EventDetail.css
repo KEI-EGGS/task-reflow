@@ -33,5 +33,7 @@
 
 /* 削除は取り消せないので，ほかのボタンと色を変える */
 .event-detail-delete {
+  /* 並びの左端に離して置く．編集のボタンと隣り合うと，押し間違いやすい */
+  margin-right: auto;
   color: var(--danger);
 }
