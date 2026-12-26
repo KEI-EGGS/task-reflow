@@ -86,6 +86,7 @@ function EventForm({
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.date)}
         />
         {fieldErrors.date && <span className="error">{fieldErrors.date}</span>}
       </label>
@@ -97,6 +98,7 @@ function EventForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.startTime)}
           />
           {fieldErrors.startTime && (
             <span className="error">{fieldErrors.startTime}</span>
@@ -108,6 +110,7 @@ function EventForm({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.endTime)}
           />
           {fieldErrors.endTime && (
             <span className="error">{fieldErrors.endTime}</span>
@@ -117,7 +120,12 @@ function EventForm({
 
       <label>
         予定名
-        <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.title)}
+          autoFocus
+        />
         {fieldErrors.title && (
           <span className="error">{fieldErrors.title}</span>
         )}

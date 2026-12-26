@@ -149,6 +149,60 @@ button {
   cursor: pointer;
 }
 
+/* 文字を入れる欄と選ぶ欄．どの画面でも同じ形にする．
+   チェックボックスは箱の形が別なので除く */
+input:not([type='checkbox']),
+select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  /* 入力欄も button と同じく，既定では文字の種類と色を親から引き継がない */
+  font: inherit;
+  font-size: var(--font-md);
+  color: var(--color-text);
+}
+
+/* 入力中の欄．枠を主役の色にする．
+   :focus-visible の枠は外側に離して出るが，欄では枠そのものの色を変え，外側の線は 1px 重ねて太く見せる */
+input:not([type='checkbox']):focus,
+select:focus {
+  border-color: var(--color-primary);
+  outline: 1px solid var(--color-primary);
+  outline-offset: 0;
+}
+
+/* 検証エラーのある欄．フォームが aria-invalid を付ける．
+   クラスではなくこの属性を目印にすると，読み上げにも「誤りがある」と伝わる */
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  /* 入力中の欄と同じ太さに見せる．枠の 1px だけだと，隣の入力中の欄より目立たない */
+  outline: 1px solid var(--color-danger);
+  outline-offset: 0;
+}
+
+/* エラーのある欄に入力中は，枠も外側の線も赤のままにする．オレンジになると，直したように見える．
+   外側の線を 1px 太くして，どの欄に入力しているかも分かるようにする．
+   入力中の欄の指定より後ろに書いて，こちらを優先させる */
+input[aria-invalid='true']:focus,
+select[aria-invalid='true']:focus {
+  border-color: var(--color-danger);
+  outline: 2px solid var(--color-danger);
+}
+
+/* 入力できない欄．稼働時間で「作業する」を外した曜日など */
+input:disabled,
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* チェックボックスは，ブラウザの形のまま色だけを替える */
+input[type='checkbox'] {
+  accent-color: var(--color-primary);
+}
+
 /* キーボードで選んだ要素が分かる枠．マウスで押したときには出ない */
 :focus-visible {
   outline: 2px solid var(--color-primary);

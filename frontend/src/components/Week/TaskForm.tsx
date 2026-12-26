@@ -66,7 +66,12 @@ function TaskForm({ placement, onCreated, onCancel }: Props) {
 
       <label>
         タスク名
-        <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.title)}
+          autoFocus
+        />
         {fieldErrors.title && (
           <span className="error">{fieldErrors.title}</span>
         )}
@@ -86,6 +91,7 @@ function TaskForm({ placement, onCreated, onCancel }: Props) {
           type="number"
           value={minutes}
           onChange={(e) => setMinutes(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.minutes)}
         />
         {fieldErrors.minutes && (
           <span className="error">{fieldErrors.minutes}</span>

@@ -2,40 +2,39 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
+/* 項目名．入力欄の中の文字より小さく，控えめな色にして，入力した内容の方を目立たせる */
 .form label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
+  gap: var(--space-1);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--color-text-sub);
 }
 
-.form input,
-.form select {
-  padding: 8px 10px;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  font: inherit;
-}
-
-/* 項目の下に出すエラーは，本文より小さく赤で */
+/* 項目の下に出すエラーは，項目名より小さく赤で．太さは本文に戻す */
 .form .error {
-  font-size: 0.85rem;
+  font-size: var(--font-xs);
+  font-weight: 500;
 }
 
-/* 入力欄の上に出す注意書き．本文より小さく，控えめな色で */
+/* 入力欄の上に出す注意書き．地の色の面に載せて，入力欄と見分ける */
 .form-note {
   margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-sub);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: var(--font-xs);
+  color: var(--color-text-sub);
 }
 
 /* 2つの項目を横に並べ，幅を半分ずつにする．開始と終了の時刻に使う */
 .form-row {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .form-row label {
@@ -45,8 +44,10 @@
 /* フォームの一番下に置く，キャンセルと送信のボタンの並び */
 .form-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   justify-content: flex-end;
+  /* 最後の入力欄とボタンの間を，項目どうしの間より少し広げる */
+  margin-top: var(--space-2);
 }
 
 /* 並びの左端に離して置く削除のボタン．色と形は Button が決める */

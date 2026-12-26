@@ -93,6 +93,7 @@ function RecurringEventForm({
           value={dayIndex}
           // select の値は文字列で届くので，数に直してから持つ
           onChange={(e) => setDayIndex(Number(e.target.value))}
+          aria-invalid={Boolean(fieldErrors.dayOfWeek)}
         >
           {WEEKDAY_LABELS.map((label, i) => (
             <option key={label} value={i}>
@@ -112,6 +113,7 @@ function RecurringEventForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.startTime)}
           />
           {fieldErrors.startTime && (
             <span className="error">{fieldErrors.startTime}</span>
@@ -123,6 +125,7 @@ function RecurringEventForm({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.endTime)}
           />
           {fieldErrors.endTime && (
             <span className="error">{fieldErrors.endTime}</span>
@@ -132,7 +135,12 @@ function RecurringEventForm({
 
       <label>
         予定名
-        <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.title)}
+          autoFocus
+        />
         {fieldErrors.title && (
           <span className="error">{fieldErrors.title}</span>
         )}

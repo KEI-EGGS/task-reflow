@@ -22,10 +22,8 @@
 .work-hours-day input[type='time'] {
   width: 100%;
   box-sizing: border-box;
-  padding: 6px 4px;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  font: inherit;
+  /* 列の幅が狭いので，左右の余白を土台より詰める．詰めないと，時刻の右の時計の印が欄からはみ出す */
+  padding: var(--space-2) var(--space-1);
 }
 
 .work-hours-day-tilde {
