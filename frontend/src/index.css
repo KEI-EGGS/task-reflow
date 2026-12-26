@@ -1,122 +1,126 @@
+/* 見た目の値は，ここの変数にだけ書く．部品の CSS は変数の名前を使い，値を直に書かない */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* ---- 色．使う場所ではなく，役割で名前を付ける ---- */
+  --color-bg: #f6f3ec; /* 画面の背景 */
+  --color-bg-deep: #ede8dc; /* 時間軸の，稼働時間の外 */
+  --color-surface: #ffffff; /* 稼働時間の中，モーダル，入力欄，ふつうのボタン */
+  --color-line: #e4dccd; /* 時間軸の線，面の縁 */
+  --color-line-strong: #cfc5b3; /* 入力欄とボタンの枠 */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --color-text: #33302b;
+  --color-text-sub: #7a7368; /* 項目名，補足 */
+  --color-text-muted: #a69e91; /* 完了したタスク，時刻のラベル */
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* 主役の色．タスクと，先へ進む操作に使う．
+     この面の上には --color-text を載せる．白い文字はコントラストが足りず読みにくい */
+  --color-primary: #ef9a3d;
+  --color-primary-deep: #a8570a; /* 白やベージュの上で，文字や細い線として使うオレンジ */
+  --color-primary-soft: #fbe6cc; /* タスクの面 */
+  --color-primary-line: #f1bd82; /* タスクの枠 */
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* 予定の色．動かせない制約なので，主役より静かな色にする */
+  --color-event: #dfe4c2;
+  --color-event-text: #434a1d;
+  --color-event-accent: #8c9848; /* 繰り返しから作られた予定の，左端の帯 */
+
+  --color-danger: #b93a2c; /* エラーの文，削除のボタンの文字 */
+  --color-danger-line: #e8c4be; /* 削除のボタンの枠 */
+  --color-now: #33302b; /* 現在時刻の線 */
+  --color-overlay: rgba(51, 48, 43, 0.4); /* モーダルの後ろを覆う幕 */
+  --color-toast: #33302b; /* 通知の面 */
+  --color-on-toast: #f6f3ec; /* 通知の文字 */
+
+  /* ---- 余白．この6段階だけを使う ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+
+  /* ---- 文字の大きさ．この5段階だけを使う ---- */
+  --font-xs: 0.72rem; /* 時刻のラベル，ブロックの時刻，エラーの文 */
+  --font-sm: 0.82rem; /* ボタン，項目名，タスク名 */
+  --font-md: 0.95rem; /* 入力欄の中，本文 */
+  --font-lg: 1.15rem; /* モーダルの題 */
+  --font-xl: 1.5rem; /* 画面の見出し */
+
+  /* ---- 丸み．部品の大きさに合わせて選ぶ．小さい部品に大きな丸みを付けると，中身の入る面積が減る ---- */
+  --radius-sm: 8px; /* ブロック，カード，入力欄 */
+  --radius-md: 14px; /* 時間軸の箱，通知 */
+  --radius-lg: 22px; /* モーダル */
+  --radius-pill: 999px; /* ボタン，タブ．両端が丸くなる */
+
+  /* 手前に浮いている面（モーダル，通知）の影 */
+  --shadow-float:
+    0 1px 2px rgba(80, 60, 30, 0.06), 0 6px 20px rgba(80, 60, 30, 0.08);
+
+  --font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic Medium',
+    'Yu Gothic', sans-serif;
+
+  /* 暗い配色は用意していない．端末が暗い設定でも，入力欄やスクロールバーを明るい側の見た目で出す */
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* 名前を付け直す前の変数．部品の CSS を新しい名前へ移し終えるまで，新しい変数を指す別名として残す */
+:root {
+  --bg: var(--color-bg);
+  --danger: var(--color-danger);
+  --today: var(--color-primary);
+  --today-bg: var(--color-primary-soft);
+  --column-bg: var(--color-bg-deep);
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-line);
+  --input-border: var(--color-line-strong);
+  --text-date: var(--color-text-sub);
+  --text-sub: var(--color-text-sub);
+  --text-muted: var(--color-text-muted);
+  --grid-line: var(--color-line);
+  --event-bg: var(--color-event);
+  --event-accent: var(--color-event-accent);
+  --event-text: var(--color-event-text);
+  --overlay: var(--color-overlay);
+  --snackbar-bg: var(--color-toast);
+  --snackbar-shadow: rgba(80, 60, 30, 0.25);
+  --on-dark: var(--color-on-toast);
 }
 
-/* 画面の部品で使う色．役割ごとに名前を付け，App.css からは名前で参照する．
-   上の --text や --bg と違い，暗い配色でも値を切り替えていない */
-:root {
-  --danger: #a92c2c; /* エラーの文と削除ボタン */
-  --today: #f0a500; /* 今日の列の縁取りと，通知の中の操作できる文字 */
-  --today-bg: #fff4e0;
-  --column-bg: #f7f7f7; /* 曜日の列 */
-  --card-bg: #fff; /* タスクのカードとモーダル */
-  --card-border: #dfe3ea;
-  --input-border: #c7ccd6;
-  --text-date: #666; /* 列の見出しの日付 */
-  --text-sub: #5a6478; /* 所要時間 */
-  --text-muted: #8b93a3; /* 完了したタスク名と，通知の閉じるボタン */
-  --grid-line: #e3e6eb; /* 時間軸の1時間ごとの横線 */
-  --event-bg: #dbe9ff; /* 固定イベントのブロック */
-  --event-accent: #3b6fd4; /* 繰り返しの予定の，左端の帯 */
-  --event-text: #1d3461;
-  --overlay: rgba(0, 0, 0, 0.4); /* モーダルの後ろを覆う色 */
-  --snackbar-bg: #2b303b;
-  --snackbar-shadow: rgba(0, 0, 0, 0.25);
-  --on-dark: #fff; /* 暗い背景の上に載せる文字 */
+html {
+  /* rem の基準．文字の大きさの変数は，この値に対する倍率になる */
+  font-size: 16px;
 }
 
 body {
   margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+  margin: 0;
+  font-weight: 700;
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: var(--font-xl);
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: var(--font-lg);
 }
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* キーボードで選んだ要素が分かる枠．マウスで押したときには出ない */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
