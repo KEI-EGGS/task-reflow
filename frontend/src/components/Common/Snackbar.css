@@ -14,13 +14,17 @@
   box-shadow: 0 4px 12px var(--snackbar-shadow);
 }
 .snackbar-action {
-  color: var(--today); /* 「今日」の色と同じ．操作できることを示す */
+  padding: 0;
+  color: var(--color-primary); /* 暗い面の上で，操作できる文字だと分かる色 */
   background: none;
   border: none;
-  font-weight: bold;
+  font-weight: 700;
 }
 .snackbar-close {
-  color: var(--text-muted);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
   background: none;
   border: none;
+  /* × の上下に行の高さぶんの空きができないようにする */
+  line-height: 1;
 }

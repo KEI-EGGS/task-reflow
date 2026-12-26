@@ -141,6 +141,14 @@ p {
   margin: 0;
 }
 
+/* button は既定で，文字の種類と色を親から引き継がない．引き継がせて，押せる形のカーソルにする．
+   枠や面などの形はここでは決めない．文字の入ったボタンは Button が，それ以外は各部品が決める */
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 /* キーボードで選んだ要素が分かる枠．マウスで押したときには出ない */
 :focus-visible {
   outline: 2px solid var(--color-primary);

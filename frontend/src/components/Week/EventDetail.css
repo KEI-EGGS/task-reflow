@@ -27,13 +27,7 @@
   gap: 8px;
 }
 
-.event-detail-actions button {
-  padding: 8px 20px;
-}
-
-/* 削除は取り消せないので，ほかのボタンと色を変える */
+/* 並びの左端に離して置く．編集のボタンと隣り合うと，押し間違いやすい．色と形は Button が決める */
 .event-detail-delete {
-  /* 並びの左端に離して置く．編集のボタンと隣り合うと，押し間違いやすい */
   margin-right: auto;
-  color: var(--danger);
 }

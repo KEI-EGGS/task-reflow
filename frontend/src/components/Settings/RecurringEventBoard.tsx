@@ -12,6 +12,7 @@ import {
   fromDbDayOfWeek,
   toDbDayOfWeek,
 } from '../../functions/week'
+import Button from '../Common/Button'
 import Modal from '../Common/Modal'
 import RecurringEventCard from './RecurringEventCard'
 import RecurringEventForm, {
@@ -129,7 +130,9 @@ function RecurringEventBoard() {
     <>
       {deleteError && <p className="error">{deleteError}</p>}
       <div className="recurring-event-board-actions">
-        <button onClick={() => setAdding(true)}>＋ 追加</button>
+        <Button variant="primary" onClick={() => setAdding(true)}>
+          ＋ 追加
+        </Button>
       </div>
       <div className="recurring-event-board">
         {WEEKDAY_LABELS.map((label, dayIndex) => (

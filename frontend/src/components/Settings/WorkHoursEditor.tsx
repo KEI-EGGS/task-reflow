@@ -8,6 +8,7 @@ import {
 } from '../../api/workHours'
 import { useSnackbar } from '../../contexts/SnackbarProvider'
 import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
+import Button from '../Common/Button'
 import WorkHoursDay, { type WorkHoursInput } from './WorkHoursDay'
 import './WorkHoursEditor.css'
 
@@ -154,12 +155,13 @@ function WorkHoursEditor() {
         ))}
       </div>
       <div className="work-hours-editor-actions">
-        <button
+        <Button
+          variant="primary"
           onClick={handleSave}
           disabled={saving || changedDays.length === 0}
         >
           {saving ? '保存中…' : '保存'}
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Button from '../Common/Button'
 import Tabs from '../Common/Tabs'
 import RecurringEventBoard from './RecurringEventBoard'
 import WorkHoursEditor from './WorkHoursEditor'
@@ -20,7 +21,7 @@ function SettingsPage({ onBack }: Props) {
   return (
     <div className="settings">
       <header className="settings-nav">
-        <button onClick={onBack}>← 戻る</button>
+        <Button onClick={onBack}>← 戻る</Button>
         <h1>設定</h1>
       </header>
 

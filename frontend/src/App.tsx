@@ -33,6 +33,7 @@ import {
 } from './components/Week/placement'
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
+import Button from './components/Common/Button'
 import Tabs from './components/Common/Tabs'
 import SettingsPage from './components/Settings/SettingsPage'
 import { useSnackbar } from './contexts/SnackbarProvider'
@@ -279,16 +280,18 @@ function App() {
   return (
     <main>
       <header className="week-nav">
-        <button onClick={() => setAnchor(shiftDays(anchor, -7))}>←</button>
+        <Button onClick={() => setAnchor(shiftDays(anchor, -7))}>←</Button>
         <h1>
           {week.from} 〜 {week.to}
         </h1>
-        <button onClick={() => setAnchor(shiftDays(anchor, 7))}>→</button>
+        <Button onClick={() => setAnchor(shiftDays(anchor, 7))}>→</Button>
         {!isThisWeek && (
-          <button onClick={() => setAnchor(new Date())}>今週へ</button>
+          <Button onClick={() => setAnchor(new Date())}>今週へ</Button>
         )}
-        <button onClick={() => openAddModal({ date: today })}>＋ 追加</button>
-        <button onClick={() => setView('settings')}>設定</button>
+        <Button variant="primary" onClick={() => openAddModal({ date: today })}>
+          ＋ 追加
+        </Button>
+        <Button onClick={() => setView('settings')}>設定</Button>
       </header>
 
       {loading && <p>読み込み中…</p>}
