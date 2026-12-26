@@ -1,25 +1,27 @@
-/* タブの並び．下の線の上に，選ばれたタブの線を重ねる */
+/* タブの並び．地の色の細長い面の上に，選ばれたタブだけを白い面で浮かせる */
 .tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--card-border);
+  /* 中身の幅だけにする．flex のままだと，親の幅いっぱいに面が伸びる */
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-deep);
 }
 
 .tabs-tab {
-  padding: 6px 14px;
+  padding: 6px var(--space-4);
   border: none;
-  border-bottom: 2px solid transparent;
-  /* 並びの下の線に，自分の下の線をちょうど重ねる */
-  margin-bottom: -1px;
+  border-radius: var(--radius-pill);
   background: none;
-  font: inherit;
-  color: var(--text-sub);
-  cursor: pointer;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--color-text-sub);
 }
 
 .tabs-tab.selected {
-  color: inherit;
-  border-bottom-color: currentColor;
-  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* 白い面が地の面から少し浮いて見えるようにする．モーダルの影より小さく */
+  box-shadow: 0 1px 3px rgba(80, 60, 30, 0.12);
 }

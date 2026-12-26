@@ -1,17 +1,18 @@
 /* 画面左下の通知．モーダル（.overlay）より手前に出す */
 .snackbar {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
+  left: var(--space-4);
+  bottom: var(--space-4);
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--snackbar-bg);
-  color: var(--on-dark);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px var(--snackbar-shadow);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-toast);
+  color: var(--color-on-toast);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-size: var(--font-sm);
 }
 .snackbar-action {
   padding: 0;
