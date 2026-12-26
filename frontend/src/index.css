@@ -1,3 +1,20 @@
+/* 画面の文字．収録する文字を絞ったファイルを，アプリと一緒に配る．
+   外部のサービスから読み込む形だと，そこに届かないときに，アプリは開けたのに文字だけ違う状態になる．
+   swap は，ファイルが届くまで端末のフォントで出しておく指定．届くまで文字が空白になるのを避ける */
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/ZenMaruGothic-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/ZenMaruGothic-Bold.woff2') format('woff2');
+}
+
 /* 見た目の値は，ここの変数にだけ書く．部品の CSS は変数の名前を使い，値を直に書かない */
 :root {
   /* ---- 色．使う場所ではなく，役割で名前を付ける ---- */
@@ -55,8 +72,9 @@
   --shadow-float:
     0 1px 2px rgba(80, 60, 30, 0.06), 0 6px 20px rgba(80, 60, 30, 0.08);
 
-  --font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Yu Gothic Medium',
-    'Yu Gothic', sans-serif;
+  /* 先頭が読み込めないとき，収録していない文字のときは，後ろの端末のフォントで出る */
+  --font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans',
+    'Yu Gothic Medium', 'Yu Gothic', sans-serif;
 
   /* 暗い配色は用意していない．端末が暗い設定でも，入力欄やスクロールバーを明るい側の見た目で出す */
   color-scheme: light;
@@ -97,6 +115,10 @@ body {
   font-family: var(--font-family);
   font-weight: 500;
   line-height: 1.5;
+  /* 時刻・日付・分の数字の幅を揃える．縦に並んだときに桁がずれない．
+     Zen Maru Gothic は，数字の幅を揃えたファイルを配っているので，この指定が無くても揃う．
+     この指定が効くのは，読み込めずに端末のフォントで出ているとき */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

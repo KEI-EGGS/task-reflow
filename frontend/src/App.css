@@ -9,8 +9,6 @@ main {
   display: flex;
   flex-direction: column;
   text-align: left;
-  /* 日付や分数の桁を揃える．幅の違う数字で位置がずれるのを防ぐ */
-  font-variant-numeric: tabular-nums;
 }
 
 h1 {
