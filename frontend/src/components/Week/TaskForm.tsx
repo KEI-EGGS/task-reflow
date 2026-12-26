@@ -6,6 +6,7 @@ import {
   type Task,
 } from '../../api/tasks'
 import type { Placement } from './placement'
+import Button from '../Common/Button'
 import '../Common/Form.css'
 
 type Props = {
@@ -92,12 +93,10 @@ function TaskForm({ placement, onCreated, onCancel }: Props) {
       </label>
 
       <div className="form-actions">
-        <button type="button" onClick={onCancel}>
-          キャンセル
-        </button>
-        <button type="submit" disabled={saving}>
+        <Button onClick={onCancel}>キャンセル</Button>
+        <Button type="submit" variant="primary" disabled={saving}>
           {saving ? '追加中…' : '追加'}
-        </button>
+        </Button>
       </div>
     </form>
   )

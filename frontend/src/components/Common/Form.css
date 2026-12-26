@@ -20,11 +20,6 @@
   font: inherit;
 }
 
-.form button {
-  align-self: flex-start;
-  padding: 8px 20px;
-}
-
 /* 項目の下に出すエラーは，本文より小さく赤で */
 .form .error {
   font-size: 0.85rem;
@@ -54,8 +49,7 @@
   justify-content: flex-end;
 }
 
-/* 並びの左端に離して置く削除のボタン．取り消せないので，ほかのボタンと色を変える */
+/* 並びの左端に離して置く削除のボタン．色と形は Button が決める */
 .form-actions-delete {
   margin-right: auto;
-  color: var(--danger);
 }

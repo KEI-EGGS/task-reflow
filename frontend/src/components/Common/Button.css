@@ -1,0 +1,46 @@
+/* 文字の入ったボタン．形は Button の variant で選ぶ */
+.button {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* button は既定で文字の種類を引き継がない．引き継がせてから，大きさと太さを決める */
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  /* 文言が長くても，ボタンの中で折り返さない */
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+/* 先へ進む操作．面をオレンジにする．文字は白にしない（オレンジの上の白は読みにくい） */
+.button-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.button-primary:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+/* 取り消せない操作．形はほかと同じにして，色だけで区別する．枠は薄い赤にして，目立たせすぎない */
+.button-danger {
+  border-color: var(--color-danger-line);
+  background: none;
+  color: var(--color-danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  border-color: var(--color-danger);
+}
+
+/* 押せない状態．色を薄くし，カーソルでも押せないことを示す */
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

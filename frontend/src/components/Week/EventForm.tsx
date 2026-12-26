@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FixedEvent, FixedEventRequest } from '../../api/fixedEvents'
 import { ValidationError, type FieldErrors } from '../../api/tasks'
+import Button from '../Common/Button'
 import '../Common/Form.css'
 
 /** フォームの入力欄の値．説明は，未入力を空文字で持つ */
@@ -131,12 +132,10 @@ function EventForm({
       </label>
 
       <div className="form-actions">
-        <button type="button" onClick={onCancel}>
-          キャンセル
-        </button>
-        <button type="submit" disabled={saving}>
+        <Button onClick={onCancel}>キャンセル</Button>
+        <Button type="submit" variant="primary" disabled={saving}>
           {saving ? `${submitLabel}中…` : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   )

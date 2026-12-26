@@ -5,6 +5,7 @@ import type {
 } from '../../api/recurringEvents'
 import { ValidationError, type FieldErrors } from '../../api/tasks'
 import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
+import Button from '../Common/Button'
 import '../Common/Form.css'
 
 /** フォームの入力欄の値．曜日は画面上の順番（0:月曜 〜 6:日曜），説明は未入力を空文字で持つ */
@@ -147,21 +148,19 @@ function RecurringEventForm({
 
       <div className="form-actions">
         {onDelete && (
-          <button
-            type="button"
+          <Button
+            variant="danger"
             className="form-actions-delete"
             onClick={onDelete}
             disabled={saving}
           >
             削除
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onCancel}>
-          キャンセル
-        </button>
-        <button type="submit" disabled={saving}>
+        <Button onClick={onCancel}>キャンセル</Button>
+        <Button type="submit" variant="primary" disabled={saving}>
           {saving ? `${submitLabel}中…` : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   )
