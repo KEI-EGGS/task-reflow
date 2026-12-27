@@ -1,26 +1,31 @@
 /* 画面左下の通知．モーダル（.overlay）より手前に出す */
 .snackbar {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
+  left: var(--space-4);
+  bottom: var(--space-4);
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--snackbar-bg);
-  color: var(--on-dark);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px var(--snackbar-shadow);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-toast);
+  color: var(--color-on-toast);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-size: var(--font-sm);
 }
 .snackbar-action {
-  color: var(--today); /* 「今日」の色と同じ．操作できることを示す */
+  padding: 0;
+  color: var(--color-primary); /* 暗い面の上で，操作できる文字だと分かる色 */
   background: none;
   border: none;
-  font-weight: bold;
+  font-weight: 700;
 }
 .snackbar-close {
-  color: var(--text-muted);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
   background: none;
   border: none;
+  /* × の上下に行の高さぶんの空きができないようにする */
+  line-height: 1;
 }

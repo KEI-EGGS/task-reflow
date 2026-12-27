@@ -1,0 +1,5 @@
+/* 文字の並びの中に置く．後ろの文字との間を空け，文字の下端より少し下げて，字の中心と高さを合わせる */
+.repeat-icon {
+  margin-right: var(--space-1);
+  vertical-align: -0.125em;
+}

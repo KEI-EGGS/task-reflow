@@ -6,9 +6,9 @@
 /* ラベルは横線のすぐ下に置く．線の高さに中央を合わせると，0:00 のラベルの上半分が箱の外に出る */
 .hour-label {
   position: absolute;
-  right: 6px;
+  right: var(--space-2);
   padding-top: 2px;
-  font-size: 0.7rem;
+  font-size: var(--font-xs);
   line-height: 1;
-  color: var(--text-date);
+  color: var(--color-text-muted);
 }

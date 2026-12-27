@@ -5,6 +5,7 @@ import type {
 } from '../../api/recurringEvents'
 import { ValidationError, type FieldErrors } from '../../api/tasks'
 import { WEEKDAY_LABELS, toDbDayOfWeek } from '../../functions/week'
+import Button from '../Common/Button'
 import '../Common/Form.css'
 
 /** フォームの入力欄の値．曜日は画面上の順番（0:月曜 〜 6:日曜），説明は未入力を空文字で持つ */
@@ -92,6 +93,7 @@ function RecurringEventForm({
           value={dayIndex}
           // select の値は文字列で届くので，数に直してから持つ
           onChange={(e) => setDayIndex(Number(e.target.value))}
+          aria-invalid={Boolean(fieldErrors.dayOfWeek)}
         >
           {WEEKDAY_LABELS.map((label, i) => (
             <option key={label} value={i}>
@@ -111,6 +113,7 @@ function RecurringEventForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.startTime)}
           />
           {fieldErrors.startTime && (
             <span className="error">{fieldErrors.startTime}</span>
@@ -122,6 +125,7 @@ function RecurringEventForm({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.endTime)}
           />
           {fieldErrors.endTime && (
             <span className="error">{fieldErrors.endTime}</span>
@@ -131,7 +135,12 @@ function RecurringEventForm({
 
       <label>
         予定名
-        <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.title)}
+          autoFocus
+        />
         {fieldErrors.title && (
           <span className="error">{fieldErrors.title}</span>
         )}
@@ -147,21 +156,19 @@ function RecurringEventForm({
 
       <div className="form-actions">
         {onDelete && (
-          <button
-            type="button"
+          <Button
+            variant="danger"
             className="form-actions-delete"
             onClick={onDelete}
             disabled={saving}
           >
             削除
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onCancel}>
-          キャンセル
-        </button>
-        <button type="submit" disabled={saving}>
+        <Button onClick={onCancel}>キャンセル</Button>
+        <Button type="submit" variant="primary" disabled={saving}>
           {saving ? `${submitLabel}中…` : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   )

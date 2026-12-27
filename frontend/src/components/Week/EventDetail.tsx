@@ -4,6 +4,7 @@ import {
   updateFixedEvent,
   type FixedEvent,
 } from '../../api/fixedEvents'
+import Button from '../Common/Button'
 import EventForm from './EventForm'
 import './EventDetail.css'
 
@@ -90,16 +91,17 @@ function EventDetail({ event, onUpdated, onDeleted }: Props) {
         </p>
       )}
       <div className="event-detail-actions">
-        <button
+        <Button
+          variant="danger"
           className="event-detail-delete"
           onClick={handleDelete}
           disabled={deleting}
         >
           {isRecurring ? 'この日だけ削除' : '削除'}
-        </button>
-        <button onClick={() => setEditing(true)} disabled={deleting}>
+        </Button>
+        <Button onClick={() => setEditing(true)} disabled={deleting}>
           編集
-        </button>
+        </Button>
       </div>
     </div>
   )

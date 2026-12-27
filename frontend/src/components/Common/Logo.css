@@ -1,0 +1,27 @@
+/* 高さだけを決める．幅は縦横の比から決まる */
+.logo {
+  height: 40px;
+  /* 並びの中で，幅が縮められないようにする */
+  flex-shrink: 0;
+}
+
+.logo-letters {
+  fill: var(--color-text);
+}
+
+/* T と w は線で描く．太さは字の線に合わせ，端を丸くして丸ゴシックの字と揃える */
+.logo-t,
+.logo-w {
+  fill: none;
+  stroke-width: 5.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo-t {
+  stroke: var(--color-primary);
+}
+
+.logo-w {
+  stroke: var(--color-event-accent);
+}

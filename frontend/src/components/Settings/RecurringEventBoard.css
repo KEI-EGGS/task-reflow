@@ -2,31 +2,27 @@
 .recurring-event-board-actions {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 8px;
-}
-
-.recurring-event-board-actions button {
-  padding: 3px 12px;
+  margin-bottom: var(--space-2);
 }
 
 /* 7曜日を，週の画面と同じく横に等分して並べる */
 .recurring-event-board {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 /* 1曜日の列．見出しの下に，カードを詰めて積む */
 .recurring-event-board-day {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   /* 並べたときに，列の幅が中身に押されて不ぞろいにならないようにする */
   min-width: 0;
 }
 
 .recurring-event-board-label {
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }

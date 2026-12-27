@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FixedEvent, FixedEventRequest } from '../../api/fixedEvents'
 import { ValidationError, type FieldErrors } from '../../api/tasks'
+import Button from '../Common/Button'
 import '../Common/Form.css'
 
 /** フォームの入力欄の値．説明は，未入力を空文字で持つ */
@@ -85,6 +86,7 @@ function EventForm({
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.date)}
         />
         {fieldErrors.date && <span className="error">{fieldErrors.date}</span>}
       </label>
@@ -96,6 +98,7 @@ function EventForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.startTime)}
           />
           {fieldErrors.startTime && (
             <span className="error">{fieldErrors.startTime}</span>
@@ -107,6 +110,7 @@ function EventForm({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.endTime)}
           />
           {fieldErrors.endTime && (
             <span className="error">{fieldErrors.endTime}</span>
@@ -116,7 +120,12 @@ function EventForm({
 
       <label>
         予定名
-        <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          aria-invalid={Boolean(fieldErrors.title)}
+          autoFocus
+        />
         {fieldErrors.title && (
           <span className="error">{fieldErrors.title}</span>
         )}
@@ -131,12 +140,10 @@ function EventForm({
       </label>
 
       <div className="form-actions">
-        <button type="button" onClick={onCancel}>
-          キャンセル
-        </button>
-        <button type="submit" disabled={saving}>
+        <Button onClick={onCancel}>キャンセル</Button>
+        <Button type="submit" variant="primary" disabled={saving}>
           {saving ? `${submitLabel}中…` : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   )

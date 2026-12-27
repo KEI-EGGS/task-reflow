@@ -6,10 +6,9 @@ import TaskList from './TaskList'
 import TimeGrid from './TimeGrid'
 import './DayColumn.css'
 
-/** "2026-10-19" → "10/19" */
-function toMonthDay(isoDate: string): string {
-  const [, month, day] = isoDate.split('-')
-  return `${Number(month)}/${Number(day)}`
+/** "2026-10-09" → "9"．月は週の見出しに出ているので，列の見出しには日だけを出す */
+function toDayOfMonth(isoDate: string): string {
+  return String(Number(isoDate.split('-')[2]))
 }
 
 type Props = {
@@ -55,7 +54,7 @@ function DayColumn({
     <section className={isToday ? 'day today' : 'day'}>
       <header onClick={() => onAdd(date)}>
         <span className="weekday">{WEEKDAY_LABELS[dayIndex]}</span>
-        <span className="date">{toMonthDay(date)}</span>
+        <span className="date">{toDayOfMonth(date)}</span>
       </header>
 
       <div className="day-tasks" onClick={() => onAdd(date)}>

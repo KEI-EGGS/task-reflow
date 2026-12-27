@@ -86,17 +86,22 @@ DELETE /api/recurring-events/{id}    定義と今日以降の予定を削除．�
 
 ```
 src/
+├── index.css               見た目の値（色・余白・文字の大きさ・丸み）の変数と，入力欄などの土台
+├── assets/fonts/           画面の文字（Zen Maru Gothic）．文字を絞ったファイルをアプリと一緒に配る
 ├── api/                    fetch の薄い層．400 は ValidationError として項目ごとに持つ
 │                           tasks ・ workHours ・ fixedEvents ・ recurringEvents
 ├── functions/week.ts       週の計算（月曜はじまり・ローカル日付で組み立てる）と曜日の変換
 ├── functions/timeGrid.ts   時間軸の計算（時刻と高さの変換・重なる予定の横の割り当て）
 ├── components/Week/        DayColumn ・ TaskList ・ TimeGrid ・ EventBlock ・ 追加と詳細のフォーム
 ├── components/Settings/    SettingsPage ・ 稼働時間の編集 ・ 繰り返し予定の一覧と追加・編集
-├── components/Common/      Modal ・ Tabs ・ Snackbar ・ フォームの共通の見た目
+├── components/Common/      Button ・ Modal ・ Tabs ・ Snackbar ・ RepeatIcon ・ フォームの共通の見た目
 └── contexts/               SnackbarProvider（通知を 1 か所で持ち useSnackbar() で出す）
 ```
 
 画面は週と設定の 2 つだけなので，ルーティングのライブラリは入れず，`App` の state で切り替えている．
+
+画面の文字は Zen Maru Gothic（SIL Open Font License 1.1）．収録する文字を絞り，数字の幅を揃えたファイルを置いている．
+出どころと変えたことは `frontend/src/assets/fonts/README.md` に書いた．
 
 ## 動かし方
 
