@@ -12,7 +12,7 @@ main {
 }
 
 .error {
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 /* 見出しと前後ボタンを1行に並べる */
@@ -49,7 +49,7 @@ main {
   /* 上から，見出し・タスク一覧・時間軸．高さは中身で決まる */
   grid-template-rows: auto auto auto;
   /* 行の間は空けない．空けると，固定した見出しと一覧の隙間から時間軸が透ける */
-  gap: 0 8px;
+  gap: 0 var(--space-2);
   /* 48px ＋ 7列 × 140px ＋ 列の間．これより狭い画面では .week-scroll が横スクロールになる */
   min-width: 1084px;
 }

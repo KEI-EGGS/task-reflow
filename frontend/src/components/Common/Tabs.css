@@ -10,7 +10,7 @@
 }
 
 .tabs-tab {
-  padding: 6px var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border: none;
   border-radius: var(--radius-pill);
   background: none;
@@ -23,5 +23,5 @@
   background: var(--color-surface);
   color: var(--color-text);
   /* 白い面が地の面から少し浮いて見えるようにする．モーダルの影より小さく */
-  box-shadow: 0 1px 3px rgba(80, 60, 30, 0.12);
+  box-shadow: var(--shadow-raised);
 }

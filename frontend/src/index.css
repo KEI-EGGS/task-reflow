@@ -72,6 +72,8 @@
   /* 手前に浮いている面（モーダル，通知）の影 */
   --shadow-float:
     0 1px 2px rgba(80, 60, 30, 0.06), 0 6px 20px rgba(80, 60, 30, 0.08);
+  /* 地の面から少しだけ浮いている面（選ばれているタブ）の影 */
+  --shadow-raised: 0 1px 3px rgba(80, 60, 30, 0.12);
 
   /* 先頭が読み込めないとき，収録していない文字のときは，後ろの端末のフォントで出る */
   --font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans',
@@ -79,29 +81,6 @@
 
   /* 暗い配色は用意していない．端末が暗い設定でも，入力欄やスクロールバーを明るい側の見た目で出す */
   color-scheme: light;
-}
-
-/* 名前を付け直す前の変数．部品の CSS を新しい名前へ移し終えるまで，新しい変数を指す別名として残す */
-:root {
-  --bg: var(--color-bg);
-  --danger: var(--color-danger);
-  --today: var(--color-primary);
-  --today-bg: var(--color-primary-soft);
-  --column-bg: var(--color-bg-deep);
-  --card-bg: var(--color-surface);
-  --card-border: var(--color-line);
-  --input-border: var(--color-line-strong);
-  --text-date: var(--color-text-sub);
-  --text-sub: var(--color-text-sub);
-  --text-muted: var(--color-text-muted);
-  --grid-line: var(--color-line);
-  --event-bg: var(--color-event);
-  --event-accent: var(--color-event-accent);
-  --event-text: var(--color-event-text);
-  --overlay: var(--color-overlay);
-  --snackbar-bg: var(--color-toast);
-  --snackbar-shadow: rgba(80, 60, 30, 0.25);
-  --on-dark: var(--color-on-toast);
 }
 
 html {
