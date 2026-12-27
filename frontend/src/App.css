@@ -3,17 +3,12 @@
 main {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: var(--space-5) var(--space-4);
   height: 100dvh;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   text-align: left;
-}
-
-h1 {
-  font-size: 1.3rem;
-  margin: 0 0 16px;
 }
 
 .error {
@@ -47,7 +42,7 @@ h1 {
 
 .week {
   /* 見出しの高さ．タスク一覧を「見出しのすぐ下」に固定する位置にも使う */
-  --day-head-height: 28px;
+  --day-head-height: 56px;
   display: grid;
   /* 時刻の列 ＋ 7日．min を 0 にすると，中身の幅が列幅に影響しなくなる（1fr は既定で min-content が下限） */
   grid-template-columns: 48px repeat(7, minmax(0, 1fr));
@@ -73,7 +68,7 @@ h1 {
   position: sticky;
   left: 0;
   z-index: 3;
-  background: var(--bg);
+  background: var(--color-bg);
 }
 
 /* 時刻の列の上の空き．曜日の見出し・タスク一覧と同じ位置に固定し，流れてきた時刻のラベルを隠す */
@@ -81,7 +76,7 @@ h1 {
 .axis-tasks {
   position: sticky;
   z-index: 1;
-  background: var(--bg);
+  background: var(--color-bg);
 }
 
 .axis-head {

@@ -42,7 +42,8 @@
 
   --color-danger: #b93a2c; /* エラーの文，削除のボタンの文字 */
   --color-danger-line: #e8c4be; /* 削除のボタンの枠 */
-  --color-now: #33302b; /* 現在時刻の線 */
+  /* 現在時刻の線．ほかの役割で使っていない色にして，予定の黄緑の上でも見分けられるようにする */
+  --color-now: #2f6fb0;
   --color-overlay: rgba(51, 48, 43, 0.4); /* モーダルの後ろを覆う幕 */
   --color-toast: #33302b; /* 通知の面 */
   --color-on-toast: #f6f3ec; /* 通知の文字 */
