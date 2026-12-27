@@ -2,12 +2,12 @@
 .work-hours-editor-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 /* 保存ボタンを，7列の右端にそろえて置く */
 .work-hours-editor-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }

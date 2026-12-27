@@ -2,25 +2,21 @@
 .recurring-event-card {
   display: flex;
   flex-direction: column;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-2);
   /* button の既定の枠を消してから，左端の帯だけを付ける */
   border: none;
-  border-left: 3px solid var(--event-accent);
-  border-radius: 4px;
-  background: var(--event-bg);
-  color: var(--event-text);
-  /* button は既定で文字の種類を引き継がない．引き継がせてから，大きさだけ小さくする */
-  font: inherit;
-  font-size: 0.8rem;
+  border-left: 3px solid var(--color-event-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-event);
+  color: var(--color-event-text);
+  font-size: var(--font-sm);
   line-height: 1.3;
   text-align: left;
-  /* 押すと編集が開くと分かるように */
-  cursor: pointer;
   /* 長い予定名で，カードが列の幅を押し広げないようにする */
   min-width: 0;
 }
 
 .recurring-event-card-title {
-  font-weight: bold;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
