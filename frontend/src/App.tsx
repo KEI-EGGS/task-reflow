@@ -34,6 +34,7 @@ import {
 import EventDetail from './components/Week/EventDetail'
 import Modal from './components/Common/Modal'
 import Button from './components/Common/Button'
+import Logo from './components/Common/Logo'
 import Tabs from './components/Common/Tabs'
 import SettingsPage from './components/Settings/SettingsPage'
 import { useSnackbar } from './contexts/SnackbarProvider'
@@ -280,6 +281,7 @@ function App() {
   return (
     <main>
       <header className="week-nav">
+        <Logo />
         <Button onClick={() => setAnchor(shiftDays(anchor, -7))}>←</Button>
         <h1>
           {week.from} 〜 {week.to}
