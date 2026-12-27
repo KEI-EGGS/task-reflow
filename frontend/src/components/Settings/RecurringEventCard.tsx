@@ -1,4 +1,5 @@
 import type { RecurringEvent } from '../../api/recurringEvents'
+import RepeatIcon from '../Common/RepeatIcon'
 import './RecurringEventCard.css'
 
 type Props = {
@@ -19,7 +20,10 @@ function RecurringEventCard({ event, onSelect }: Props) {
       className="recurring-event-card"
       onClick={() => onSelect(event)}
     >
-      <span className="recurring-event-card-title">↻ {event.title}</span>
+      <span className="recurring-event-card-title">
+        <RepeatIcon />
+        {event.title}
+      </span>
       <span className="recurring-event-card-time">
         {event.startTime}〜{event.endTime}
       </span>

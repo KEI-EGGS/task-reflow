@@ -1,5 +1,6 @@
 import type { FixedEvent } from '../../api/fixedEvents'
 import { minutesToPx, parseHHmm, type Lane } from '../../functions/timeGrid'
+import RepeatIcon from '../Common/RepeatIcon'
 import './EventBlock.css'
 
 type Props = {
@@ -37,7 +38,7 @@ function EventBlock({ event, lane, onSelect }: Props) {
       }}
     >
       <span className="event-title">
-        {isRecurring && '↻ '}
+        {isRecurring && <RepeatIcon />}
         {event.title}
       </span>
       <span className="event-time">

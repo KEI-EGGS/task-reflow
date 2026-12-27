@@ -10,13 +10,14 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 2px 6px;
-  padding: 8px;
-  border: 1px solid var(--card-border);
-  border-radius: 6px;
-  margin-bottom: 6px;
-  background: var(--card-bg);
-  font-size: 0.9rem;
+  gap: 2px var(--space-2);
+  padding: var(--space-2);
+  /* タスクは主役の色の系統で出す．予定（黄緑）と色で見分けられる */
+  border: 1px solid var(--color-primary-line);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-1);
+  background: var(--color-primary-soft);
+  font-size: var(--font-sm);
 }
 
 /* タスク名は1行目の残り幅を全部使う．長い語でも列からはみ出さないよう折り返す */
@@ -25,10 +26,17 @@
   overflow-wrap: anywhere;
 }
 
-/* 完了したタスクは薄くして打ち消し線を引く */
+/* 完了したタスクは，面の色を抜いて枠を地の線の色にする．
+   カード全体を半透明にする形だと，チェックボックスまで薄くなり，外せないように見える */
+.tasks li.done {
+  border-color: var(--color-line);
+  background: none;
+}
+
+/* 完了したタスクの名前は薄くして打ち消し線を引く */
 .tasks li.done .title {
   text-decoration: line-through;
-  color: var(--text-muted);
+  color: var(--color-text-muted);
 }
 
 /* タスクの削除の ×．2行目の右端に置く．枠も面も付けず，文字だけにする */
@@ -46,6 +54,6 @@
 .minutes {
   grid-column: 2;
   justify-self: end;
-  color: var(--text-sub);
+  color: var(--color-text-sub);
   white-space: nowrap;
 }
