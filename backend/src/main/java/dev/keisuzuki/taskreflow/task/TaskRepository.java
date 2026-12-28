@@ -101,6 +101,48 @@ public class TaskRepository {
     }
 
     /**
+     * タスクを完了にし，完了にした後の値を返す．
+     * すでに完了しているタスクに対して呼んでも，最初に完了にした日時を残す．
+     * 画面の二度押しや通信のやり直しで同じ要求が 2 回届いても，日時が後ろへずれない．
+     * 日時は DB の時計で入れる．クライアントから受け取ると，端末の時計のずれがそのまま記録に残る．
+     *
+     * @return 完了にした後のタスク．該当する行が無ければ空
+     */
+    public Optional<Task> complete(long userId, long id) {
+        return jdbcClient.sql("""
+                UPDATE tasks
+                   SET completed_at = COALESCE(completed_at, now())
+                 WHERE id = :id AND user_id = :userId
+                RETURNING id, user_id, title, description, minutes,
+                          deadline, completed_at, created_at
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .query(TASK_MAPPER)
+                .optional();
+    }
+
+    /**
+     * タスクを未完了に戻し，戻した後の値を返す．
+     * すでに未完了のタスクに対して呼んでも，そのまま返す．
+     *
+     * @return 未完了に戻した後のタスク．該当する行が無ければ空
+     */
+    public Optional<Task> reopen(long userId, long id) {
+        return jdbcClient.sql("""
+                UPDATE tasks
+                   SET completed_at = NULL
+                 WHERE id = :id AND user_id = :userId
+                RETURNING id, user_id, title, description, minutes,
+                          deadline, completed_at, created_at
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .query(TASK_MAPPER)
+                .optional();
+    }
+
+    /**
      * タスクを1件削除する．
      * 他人のタスクを消せないよう，id だけでなく user_id でも絞る．
      *

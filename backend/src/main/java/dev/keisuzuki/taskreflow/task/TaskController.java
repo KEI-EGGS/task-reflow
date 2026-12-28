@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * タスクの取得・作成・更新・削除を受け付ける HTTP の窓口．
+ * タスクの取得・作成・更新・削除と，完了の切り替えを受け付ける HTTP の窓口．
  */
 @RestController
 @RequestMapping("/api/tasks")
@@ -57,6 +57,30 @@ public class TaskController {
     @PutMapping("/{id}")
     public Task update(@PathVariable long id, @Valid @RequestBody TaskRequest request) {
         return taskRepository.update(DEV_USER_ID, id, request)
+                .orElseThrow(() -> new TaskNotFoundException(id));
+    }
+
+    /**
+     * タスクを完了にし，完了にした後の値を返す．すでに完了なら，そのまま返す．
+     * 内容の書き換え（PUT /{id}）と口を分けてあるので，本文は受け取らない．
+     *
+     * @throws TaskNotFoundException 指定した ID のタスクが無いとき
+     */
+    @PutMapping("/{id}/completion")
+    public Task complete(@PathVariable long id) {
+        return taskRepository.complete(DEV_USER_ID, id)
+                .orElseThrow(() -> new TaskNotFoundException(id));
+    }
+
+    /**
+     * タスクを未完了に戻し，戻した後の値を返す．すでに未完了なら，そのまま返す．
+     * 戻した後のタスクを画面がそのまま一覧に足せるよう，本文なしの 204 ではなく 200 で返す．
+     *
+     * @throws TaskNotFoundException 指定した ID のタスクが無いとき
+     */
+    @DeleteMapping("/{id}/completion")
+    public Task reopen(@PathVariable long id) {
+        return taskRepository.reopen(DEV_USER_ID, id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
 

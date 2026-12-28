@@ -2,6 +2,7 @@ package dev.keisuzuki.taskreflow.task;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,14 +11,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import dev.keisuzuki.taskreflow.ApiTestBase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MvcResult;
 
 /**
- * タスク API の，未完了の取得・作成・内容の更新・削除を確かめる．
+ * タスク API の，未完了の取得・作成・内容の更新・完了の切り替え・削除を確かめる．
  */
 @DisplayName("タスク API")
 class TaskApiTest extends ApiTestBase {
@@ -258,6 +261,98 @@ class TaskApiTest extends ApiTestBase {
     }
 
     @Nested
+    @DisplayName("PUT /api/tasks/{id}/completion")
+    class CompleteTask {
+
+        @Test
+        @DisplayName("完了にすると，時刻帯つきの日時が入り，未完了の取得に出なくなる")
+        void completesTask() throws Exception {
+            insertTask("レポート", "2026-06-10", null);
+
+            mockMvc.perform(put("/api/tasks/1/completion"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1))
+                    // 画面が端末の時計に直せるよう，末尾に時刻帯（Z か ±hh:mm）が付いていること
+                    .andExpect(jsonPath("$.completedAt",
+                            matchesPattern("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*(Z|[+-]\\d{2}:\\d{2})")));
+
+            mockMvc.perform(get("/api/tasks"))
+                    .andExpect(jsonPath("$", hasSize(0)));
+        }
+
+        @Test
+        @DisplayName("すでに完了のタスクをもう一度完了にしても，最初の日時が残る")
+        void keepsFirstCompletedAt() throws Exception {
+            insertTask("レポート", "2026-06-10", null);
+
+            String first = completedAtOf(mockMvc.perform(put("/api/tasks/1/completion"))
+                    .andReturn());
+            String second = completedAtOf(mockMvc.perform(put("/api/tasks/1/completion"))
+                    .andExpect(status().isOk())
+                    .andReturn());
+
+            assertThat(second).isEqualTo(first);
+        }
+
+        @Test
+        @DisplayName("完了にしても，タスク名・見積もり・締め切りは変わらない")
+        void keepsContent() throws Exception {
+            insertTask("レポート", "2026-06-10", null);
+
+            mockMvc.perform(put("/api/tasks/1/completion"))
+                    .andExpect(jsonPath("$.title").value("レポート"))
+                    .andExpect(jsonPath("$.minutes").value(60))
+                    .andExpect(jsonPath("$.deadline").value("2026-06-10"));
+        }
+
+        @Test
+        @DisplayName("無い id なら 404 を返す")
+        void returnsNotFoundForUnknownId() throws Exception {
+            mockMvc.perform(put("/api/tasks/999/completion"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    @DisplayName("DELETE /api/tasks/{id}/completion")
+    class ReopenTask {
+
+        @Test
+        @DisplayName("未完了に戻すと，完了にした日時が消え，未完了の取得に出る")
+        void reopensTask() throws Exception {
+            insertTask("レポート", "2026-06-10", COMPLETED_AT);
+
+            mockMvc.perform(delete("/api/tasks/1/completion"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(1))
+                    .andExpect(jsonPath("$.completedAt").value(nullValue()));
+
+            mockMvc.perform(get("/api/tasks"))
+                    .andExpect(jsonPath("$", hasSize(1)));
+        }
+
+        @Test
+        @DisplayName("すでに未完了のタスクを戻しても，200 でそのまま返す")
+        void acceptsOpenTask() throws Exception {
+            insertTask("レポート", "2026-06-10", null);
+
+            mockMvc.perform(delete("/api/tasks/1/completion"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.completedAt").value(nullValue()));
+
+            // タスクそのものを消していないこと
+            assertThat(countTasks()).isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("無い id なら 404 を返す")
+        void returnsNotFoundForUnknownId() throws Exception {
+            mockMvc.perform(delete("/api/tasks/999/completion"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
     @DisplayName("DELETE /api/tasks/{id}")
     class DeleteTask {
 
@@ -296,6 +391,11 @@ class TaskApiTest extends ApiTestBase {
                 .param("deadline", deadline)
                 .param("completedAt", completedAt)
                 .update();
+    }
+
+    /** 応答の本文から，完了にした日時の文字列を取り出す． */
+    private static String completedAtOf(MvcResult result) throws Exception {
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.completedAt");
     }
 
     /** tasks の行数．完了済みも含めて数えるので，API の取得（未完了だけ）とは別に持つ． */
