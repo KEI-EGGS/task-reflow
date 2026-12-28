@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Task } from './api/tasks'
+import { createTask, type Task } from './api/tasks'
 import {
   createFixedEvent,
   fetchFixedEventsInRange,
@@ -20,7 +20,8 @@ import {
 } from './functions/week'
 import DayColumn from './components/Week/DayColumn'
 import TimeAxis from './components/Week/TimeAxis'
-import TaskForm from './components/Week/TaskForm'
+import TaskForm from './components/Tasks/TaskForm'
+import { EMPTY_TASK_FORM_VALUES } from './components/Tasks/taskFormValues'
 import EventForm from './components/Week/EventForm'
 import {
   toEventFormValues,
@@ -284,8 +285,10 @@ function App() {
           />
           {tab === 'task' ? (
             <TaskForm
-              placement={placement}
-              onCreated={handleTaskCreated}
+              initial={EMPTY_TASK_FORM_VALUES}
+              save={createTask}
+              submitLabel="追加"
+              onSaved={handleTaskCreated}
               onCancel={() => setPlacement(null)}
             />
           ) : (

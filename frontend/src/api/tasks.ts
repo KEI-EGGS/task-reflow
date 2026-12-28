@@ -7,34 +7,55 @@ export type Task = {
   userId: number
   title: string
   description: string | null
-  position: number
   minutes: number
-  scheduledDate: string // "2026-10-18"
-  status: 'todo' | 'done' | 'carryover'
+  /** 締め切り．"2026-10-18"．締め切りなしなら null */
+  deadline: string | null
+  /** 完了にした日時．"2026-10-12T05:30:00.123456Z"．未完了なら null */
+  completedAt: string | null
   createdAt: string
 }
 
-/**
- * 指定した期間のタスクを，日付・position 順で取得する．
- * from と to は両端を含む．1日だけ欲しいときは同じ日付を渡す．
- */
-export async function fetchTasksInRange(
-  from: string,
-  to: string,
-): Promise<Task[]> {
-  const res = await fetch(`${BASE}/tasks?from=${from}&to=${to}`)
+/** 未完了のタスクをすべて取得する．並びは登録順で，締め切りの順には並んでいない */
+export async function fetchIncompleteTasks(): Promise<Task[]> {
+  const res = await fetch(`${BASE}/tasks`)
   if (!res.ok) {
     throw new Error(`タスクの取得に失敗しました（${res.status}）`)
   }
   return res.json()
 }
 
-/** タスク作成時に送る本文．id・userId・position はサーバーが決めるので送らない */
-export type TaskCreateRequest = {
+/** 完了済みのタスクの，1 回ぶんの返事 */
+export type CompletedTasksPage = {
+  /** 完了にした日時の新しい順 */
+  tasks: Task[]
+  /** これより前に完了にしたタスクが，まだあるか */
+  hasMore: boolean
+}
+
+/**
+ * 完了済みのタスクを，完了にした日時の新しい順に 1 回ぶん取得する．
+ * 続きを取るときは，前の返事の中でいちばん古い completedAt を before に渡す．
+ * before には，サーバーが返した文字列をそのまま渡す．Date に直すと秒の下が 3 桁に切られ，
+ * 境目がずれて，同じ瞬間に完了にしたタスクを取りこぼす
+ */
+export async function fetchCompletedTasks(
+  before?: string,
+): Promise<CompletedTasksPage> {
+  // 日時の文字列には URL で意味を持つ記号（+ や :）が入るので，組み立てを URLSearchParams に任せる
+  const query = before ? `?${new URLSearchParams({ before })}` : ''
+  const res = await fetch(`${BASE}/tasks/completed${query}`)
+  if (!res.ok) {
+    throw new Error(`完了済みのタスクの取得に失敗しました（${res.status}）`)
+  }
+  return res.json()
+}
+
+/** タスクの作成時と更新時に送る本文．id・userId はサーバーが決めるので送らない */
+export type TaskRequest = {
   title: string
   description: string | null
   minutes: number
-  scheduledDate: string
+  deadline: string | null
 }
 
 /** 項目名 → エラーメッセージ．バックエンドが 400 で返す形 */
@@ -51,7 +72,7 @@ export class ValidationError extends Error {
 }
 
 /** タスクを1件追加し，DB が確定させた値を含むタスクを返す */
-export async function createTask(req: TaskCreateRequest): Promise<Task> {
+export async function createTask(req: TaskRequest): Promise<Task> {
   const res = await fetch(`${BASE}/tasks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -67,18 +88,10 @@ export async function createTask(req: TaskCreateRequest): Promise<Task> {
   return res.json()
 }
 
-/** タスク更新時に送る本文．PUT は全置換なので，変えない項目も現在の値を送る */
-export type TaskUpdateRequest = {
-  title: string
-  description: string | null
-  minutes: number
-  status: Task['status']
-}
-
-/** タスクを1件書き換え，書き換えた後のタスクを返す */
+/** タスクの内容を1件書き換え，書き換えた後のタスクを返す．完了かどうかは変えない */
 export async function updateTask(
   id: number,
-  req: TaskUpdateRequest,
+  req: TaskRequest,
 ): Promise<Task> {
   const res = await fetch(`${BASE}/tasks/${id}`, {
     method: 'PUT',
@@ -100,4 +113,24 @@ export async function deleteTask(id: number): Promise<void> {
   if (!res.ok) {
     throw new Error(`タスクの削除に失敗しました（${res.status}）`)
   }
+}
+
+/** タスクを完了にし，完了にした後のタスクを返す．完了にした日時はサーバーが入れる */
+export async function completeTask(id: number): Promise<Task> {
+  const res = await fetch(`${BASE}/tasks/${id}/completion`, { method: 'PUT' })
+  if (!res.ok) {
+    throw new Error(`タスクを完了にできませんでした（${res.status}）`)
+  }
+  return res.json()
+}
+
+/** タスクを未完了に戻し，戻した後のタスクを返す */
+export async function uncompleteTask(id: number): Promise<Task> {
+  const res = await fetch(`${BASE}/tasks/${id}/completion`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) {
+    throw new Error(`タスクを未完了に戻せませんでした（${res.status}）`)
+  }
+  return res.json()
 }
