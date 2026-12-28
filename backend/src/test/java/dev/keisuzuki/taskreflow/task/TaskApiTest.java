@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import dev.keisuzuki.taskreflow.ApiTestBase;
+import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
- * タスク API の，未完了の取得・作成・内容の更新・完了の切り替え・削除を確かめる．
+ * タスク API の，未完了と完了済みの取得・作成・内容の更新・完了の切り替え・削除を確かめる．
  */
 @DisplayName("タスク API")
 class TaskApiTest extends ApiTestBase {
@@ -66,6 +67,98 @@ class TaskApiTest extends ApiTestBase {
             mockMvc.perform(get("/api/tasks"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(0)));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/tasks/completed")
+    class ListCompletedTasks {
+
+        @Test
+        @DisplayName("完了済みだけを，完了にした日時の新しい順で返す")
+        void returnsCompletedTasksNewestFirst() throws Exception {
+            // 並び替えを確かめるため，返ってほしい順とは違う順に入れる
+            insertTask("2 番めに新しい", null, "2026-06-02T10:00:00+09:00");
+            insertTask("未完了", null, null);
+            insertTask("いちばん古い", null, "2026-06-01T10:00:00+09:00");
+            insertTask("いちばん新しい", null, "2026-06-03T10:00:00+09:00");
+
+            mockMvc.perform(get("/api/tasks/completed"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.tasks", hasSize(3)))
+                    .andExpect(jsonPath("$.tasks[0].title").value("いちばん新しい"))
+                    .andExpect(jsonPath("$.tasks[1].title").value("2 番めに新しい"))
+                    .andExpect(jsonPath("$.tasks[2].title").value("いちばん古い"))
+                    .andExpect(jsonPath("$.hasMore").value(false));
+        }
+
+        @Test
+        @DisplayName("完了済みが 1 件も無ければ，空の並びと「続きなし」を返す")
+        void returnsEmptyPageWhenNoCompletedTasks() throws Exception {
+            insertTask("未完了", null, null);
+
+            mockMvc.perform(get("/api/tasks/completed"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.tasks", hasSize(0)))
+                    .andExpect(jsonPath("$.hasMore").value(false));
+        }
+
+        @Test
+        @DisplayName("limit より多くあるときは，limit 件と「続きあり」を返す")
+        void cutsAtLimitAndReportsMore() throws Exception {
+            insertCompletedTasks(3);
+
+            mockMvc.perform(get("/api/tasks/completed?limit=2"))
+                    .andExpect(jsonPath("$.tasks", hasSize(2)))
+                    .andExpect(jsonPath("$.tasks[0].title").value("完了 3"))
+                    .andExpect(jsonPath("$.tasks[1].title").value("完了 2"))
+                    .andExpect(jsonPath("$.hasMore").value(true));
+        }
+
+        @Test
+        @DisplayName("ちょうど limit 件のときは，「続きなし」を返す")
+        void reportsNoMoreWhenExactlyLimit() throws Exception {
+            insertCompletedTasks(2);
+
+            mockMvc.perform(get("/api/tasks/completed?limit=2"))
+                    .andExpect(jsonPath("$.tasks", hasSize(2)))
+                    .andExpect(jsonPath("$.hasMore").value(false));
+        }
+
+        @Test
+        @DisplayName("前の返事のいちばん古い日時を before に付けると，重ならずに続きを返す")
+        void returnsNextPageWithBefore() throws Exception {
+            insertCompletedTasks(3);
+
+            String body = mockMvc.perform(get("/api/tasks/completed?limit=2"))
+                    .andReturn().getResponse().getContentAsString();
+            // サーバーが返した文字列をそのまま送り返す．画面がするのと同じ使い方
+            String oldest = JsonPath.read(body, "$.tasks[1].completedAt");
+
+            mockMvc.perform(get("/api/tasks/completed").param("limit", "2").param("before", oldest))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.tasks", hasSize(1)))
+                    .andExpect(jsonPath("$.tasks[0].title").value("完了 1"))
+                    .andExpect(jsonPath("$.hasMore").value(false));
+        }
+
+        @Test
+        @DisplayName("limit を省くと 30 件で区切る")
+        void usesDefaultLimit() throws Exception {
+            insertCompletedTasks(31);
+
+            mockMvc.perform(get("/api/tasks/completed"))
+                    .andExpect(jsonPath("$.tasks", hasSize(30)))
+                    .andExpect(jsonPath("$.hasMore").value(true));
+        }
+
+        @Test
+        @DisplayName("limit が 0 や 101 なら 400 を返す")
+        void rejectsLimitOutOfRange() throws Exception {
+            mockMvc.perform(get("/api/tasks/completed?limit=0"))
+                    .andExpect(status().isBadRequest());
+            mockMvc.perform(get("/api/tasks/completed?limit=101"))
+                    .andExpect(status().isBadRequest());
         }
     }
 
@@ -391,6 +484,17 @@ class TaskApiTest extends ApiTestBase {
                 .param("deadline", deadline)
                 .param("completedAt", completedAt)
                 .update();
+    }
+
+    /**
+     * 完了済みのタスクを count 件入れる．タスク名は「完了 1」〜「完了 count」で，
+     * 番号の大きいものほど後に完了にしたことにする（1 件めは 2026-01-01，以降 1 日ずつ後）．
+     */
+    private void insertCompletedTasks(int count) {
+        for (int i = 1; i <= count; i++) {
+            String completedAt = LocalDate.of(2026, 1, 1).plusDays(i - 1) + "T10:00:00+09:00";
+            insertTask("完了 " + i, null, completedAt);
+        }
     }
 
     /** 応答の本文から，完了にした日時の文字列を取り出す． */

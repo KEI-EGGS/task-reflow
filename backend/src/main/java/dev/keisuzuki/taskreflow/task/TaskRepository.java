@@ -55,6 +55,36 @@ public class TaskRepository {
     }
 
     /**
+     * 指定したユーザーの完了済みのタスクを，完了にした日時の新しい順に返す．
+     * before を渡すと，それより前に完了にしたものだけを返す．
+     * 画面は，出している中でいちばん古い日時を before にして続きを取る．
+     * 「何件めから」で続きを取る形と違い，取っている間に別のタスクが完了になっても，
+     * 同じ行が 2 回出たり，抜けたりしない．
+     *
+     * @param before この日時より前に完了にしたものに絞る．絞らないなら null
+     * @param limit  返す件数の上限
+     * @return 0件なら空のリスト（null は返さない）
+     */
+    public List<Task> findCompleted(long userId, OffsetDateTime before, int limit) {
+        return jdbcClient.sql("""
+                SELECT id, user_id, title, description, minutes,
+                       deadline, completed_at, created_at
+                  FROM tasks
+                 WHERE user_id = :userId
+                   AND completed_at IS NOT NULL
+                   AND (CAST(:before AS TIMESTAMPTZ) IS NULL
+                        OR completed_at < CAST(:before AS TIMESTAMPTZ))
+                 ORDER BY completed_at DESC, id DESC
+                 LIMIT :limit
+                """)
+                .param("userId", userId)
+                .param("before", before)
+                .param("limit", limit)
+                .query(TASK_MAPPER)
+                .list();
+    }
+
+    /**
      * タスクを1件追加し，DB が確定させた値を含めて返す．
      * 追加した時点では未完了なので，completed_at には何も入れない（NULL のまま）．
      */
