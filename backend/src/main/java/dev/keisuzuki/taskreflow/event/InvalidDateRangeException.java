@@ -1,4 +1,4 @@
-package dev.keisuzuki.taskreflow.task;
+package dev.keisuzuki.taskreflow.event;
 
 import java.time.LocalDate;
 

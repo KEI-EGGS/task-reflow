@@ -1,9 +1,7 @@
 package dev.keisuzuki.taskreflow.task;
 
 import jakarta.validation.Valid;
-import java.time.LocalDate;
 import java.util.List;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,12 +10,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * タスクの作成と取得を受け付ける HTTP の窓口．
+ * タスクの取得・作成・更新・削除を受け付ける HTTP の窓口．
  */
 @RestController
 @RequestMapping("/api/tasks")
@@ -36,22 +33,11 @@ public class TaskController {
     }
 
     /**
-     * 指定した期間のタスクを，日付・並び順で返す．
-     *
-     * @param from 期間の開始（この日を含む）．yyyy-MM-dd 形式
-     * @param to   期間の終了（この日を含む）．yyyy-MM-dd 形式
-     * @throws InvalidDateRangeException from が to より後のとき
+     * 未完了のタスクをすべて返す．完了済みは含めない．
      */
     @GetMapping
-    public List<Task> list(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        // SQL の BETWEEN は from > to のとき黙って0件を返す．
-        // 呼び出し側の組み立てミスが「タスクが無い」と見分けられなくなるので，ここで弾く
-        if (from.isAfter(to)) {
-            throw new InvalidDateRangeException(from, to);
-        }
-        return taskRepository.findByDateRange(DEV_USER_ID, from, to);
+    public List<Task> listOpen() {
+        return taskRepository.findOpen(DEV_USER_ID);
     }
 
     /**
@@ -59,17 +45,17 @@ public class TaskController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Task create(@Valid @RequestBody TaskCreateRequest request) {
+    public Task create(@Valid @RequestBody TaskRequest request) {
         return taskRepository.insert(DEV_USER_ID, request);
     }
 
     /**
-     * タスクを1件書き換え，書き換えた後の値を返す．
+     * タスクの内容を1件書き換え，書き換えた後の値を返す．完了かどうかは変えない．
      *
      * @throws TaskNotFoundException 指定した ID のタスクが無いとき
      */
     @PutMapping("/{id}")
-    public Task update(@PathVariable long id, @Valid @RequestBody TaskUpdateRequest request) {
+    public Task update(@PathVariable long id, @Valid @RequestBody TaskRequest request) {
         return taskRepository.update(DEV_USER_ID, id, request)
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
