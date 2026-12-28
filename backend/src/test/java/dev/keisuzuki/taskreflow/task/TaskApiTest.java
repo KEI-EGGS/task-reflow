@@ -30,11 +30,11 @@ class TaskApiTest extends ApiTestBase {
 
     @Nested
     @DisplayName("GET /api/tasks")
-    class ListOpenTasks {
+    class ListIncompleteTasks {
 
         @Test
         @DisplayName("未完了のタスクだけを返し，完了済みは含めない")
-        void returnsOnlyOpenTasks() throws Exception {
+        void returnsOnlyIncompleteTasks() throws Exception {
             insertTask("未完了", "2026-06-10", null);
             insertTask("完了済み", "2026-06-10", COMPLETED_AT);
 
@@ -315,11 +315,11 @@ class TaskApiTest extends ApiTestBase {
 
     @Nested
     @DisplayName("DELETE /api/tasks/{id}/completion")
-    class ReopenTask {
+    class UncompleteTask {
 
         @Test
         @DisplayName("未完了に戻すと，完了にした日時が消え，未完了の取得に出る")
-        void reopensTask() throws Exception {
+        void uncompletesTask() throws Exception {
             insertTask("レポート", "2026-06-10", COMPLETED_AT);
 
             mockMvc.perform(delete("/api/tasks/1/completion"))
@@ -333,7 +333,7 @@ class TaskApiTest extends ApiTestBase {
 
         @Test
         @DisplayName("すでに未完了のタスクを戻しても，200 でそのまま返す")
-        void acceptsOpenTask() throws Exception {
+        void acceptsIncompleteTask() throws Exception {
             insertTask("レポート", "2026-06-10", null);
 
             mockMvc.perform(delete("/api/tasks/1/completion"))

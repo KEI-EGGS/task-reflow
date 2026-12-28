@@ -36,8 +36,8 @@ public class TaskController {
      * 未完了のタスクをすべて返す．完了済みは含めない．
      */
     @GetMapping
-    public List<Task> listOpen() {
-        return taskRepository.findOpen(DEV_USER_ID);
+    public List<Task> listIncomplete() {
+        return taskRepository.findIncomplete(DEV_USER_ID);
     }
 
     /**
@@ -79,8 +79,8 @@ public class TaskController {
      * @throws TaskNotFoundException 指定した ID のタスクが無いとき
      */
     @DeleteMapping("/{id}/completion")
-    public Task reopen(@PathVariable long id) {
-        return taskRepository.reopen(DEV_USER_ID, id)
+    public Task uncomplete(@PathVariable long id) {
+        return taskRepository.uncomplete(DEV_USER_ID, id)
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
 

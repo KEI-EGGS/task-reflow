@@ -40,7 +40,7 @@ public class TaskRepository {
      *
      * @return 0件なら空のリスト（null は返さない）
      */
-    public List<Task> findOpen(long userId) {
+    public List<Task> findIncomplete(long userId) {
         return jdbcClient.sql("""
                 SELECT id, user_id, title, description, minutes,
                        deadline, completed_at, created_at
@@ -128,7 +128,7 @@ public class TaskRepository {
      *
      * @return 未完了に戻した後のタスク．該当する行が無ければ空
      */
-    public Optional<Task> reopen(long userId, long id) {
+    public Optional<Task> uncomplete(long userId, long id) {
         return jdbcClient.sql("""
                 UPDATE tasks
                    SET completed_at = NULL
