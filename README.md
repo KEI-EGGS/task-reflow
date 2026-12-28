@@ -131,6 +131,8 @@ createdb taskreflow_test
 
 `schema.sql` は先頭で `DROP TABLE` をするので，流すと**その DB のデータは全部消える**．スキーマを変えたときは，ローカルと本番（Neon）の両方に手で流す．
 
+表を 1 つだけ作り直すときは，`schema.sql` をまるごと流さず，その表の `DROP TABLE` から `CREATE TABLE` の終わりまでを抜き出して流す．こうすると，ほかの表のデータは残る．
+
 アプリは表を作らない（`spring.sql.init.mode=never`．always だと起動のたびにデータが消えるため）．テストだけは専用の DB（`taskreflow_test`）を指し，起動のたびに表を作り直す．
 
 ### 起動する
