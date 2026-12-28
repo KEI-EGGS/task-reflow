@@ -1,10 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  deleteTask,
-  fetchTasksInRange,
-  updateTask,
-  type Task,
-} from './api/tasks'
+import type { Task } from './api/tasks'
 import {
   createFixedEvent,
   fetchFixedEventsInRange,
@@ -44,8 +39,8 @@ import './App.css'
 type AddTab = 'task' | 'event'
 
 /**
- * タスクや予定を，日付ごとに振り分ける．
- * 日付の入っている項目名が種類によって違うので，取り出し方を dateOf で受け取る
+ * 日付を持つものを，日付ごとに振り分ける．
+ * 日付の入っている項目名を決め打ちにしないよう，取り出し方を dateOf で受け取る
  */
 function groupByDate<T>(
   items: T[],
@@ -69,10 +64,7 @@ function App() {
   const [anchor, setAnchor] = useState(() => new Date())
   // 出している画面．画面は2つだけなので，ルータを入れずに state で切り替える
   const [view, setView] = useState<'week' | 'settings'>('week')
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  // 表示している週の固定イベント．タスクとは別に取るので，エラーも別に持つ
+  // 表示している週の固定イベント
   const [events, setEvents] = useState<FixedEvent[]>([])
   const [eventsError, setEventsError] = useState<string | null>(null)
   // 曜日ごとの稼働時間．週を移動しても変わらないので，週の画面を出したときにだけ取る
@@ -92,7 +84,6 @@ function App() {
 
   const week = weekOf(anchor)
   const today = toISODate(now)
-  const tasksByDate = groupByDate(tasks, (task) => task.scheduledDate)
   const eventsByDate = groupByDate(events, (event) => event.date)
   // 今日がこの週に含まれていれば「今週へ」は出さない
   const isThisWeek = week.days.includes(today)
@@ -104,20 +95,7 @@ function App() {
     // 週を素早く切り替えると取得が並走し，返る順番は保証されない．
     // この effect が最新かどうかを印として持ち，古い応答では state を触らない
     let current = true
-    setLoading(true)
-    setError(null)
     setEventsError(null)
-    fetchTasksInRange(week.from, week.to)
-      .then((fetched) => {
-        if (current) setTasks(fetched)
-      })
-      .catch((e: Error) => {
-        if (current) setError(e.message)
-      })
-      .finally(() => {
-        if (current) setLoading(false)
-      })
-    // タスクとまとめて待たない．まとめると，片方の失敗でもう片方も表示できなくなる
     fetchFixedEventsInRange(week.from, week.to)
       .then((fetched) => {
         if (current) setEvents(fetched)
@@ -137,7 +115,7 @@ function App() {
     if (view !== 'week') return
     let current = true
     // 時間軸の上端に，稼働時間から決めた時刻が来るようにする．
-    // 見出しとタスク一覧は上に固定されていて，時間軸はちょうどその高さぶん下から始まる．
+    // 見出しは上に固定されていて，時間軸はちょうどその高さぶん下から始まる．
     // 2つが打ち消し合うので，スクロール量は「0:00 からその時刻までの高さ」だけでよい
     function scrollToStart(hours: WorkHours[]) {
       if (scrollRef.current) {
@@ -154,7 +132,7 @@ function App() {
       })
       .catch((e: Error) => {
         if (!current) return
-        // 取れなくても，帯が出ないだけでタスクと時間軸は使える．エラーの文だけ出す
+        // 取れなくても，帯が出ないだけで予定と時間軸は使える．エラーの文だけ出す
         setWorkHoursError(e.message)
         // 稼働時間が無いときと同じ位置にする．0:00 のままだと，開くたびに深夜が出る
         scrollToStart([])
@@ -185,24 +163,15 @@ function App() {
   }
 
   /**
-   * タスクの追加に成功したときの反映．表示中の週の内ならその列に足し，
-   * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
+   * タスクの追加に成功したときの反映．週の画面にはタスクを出さないので，通知で知らせるだけ
    */
   function handleTaskCreated(created: Task) {
-    if (isInWeek(created.scheduledDate)) {
-      setTasks([...tasks, created])
-      snackbar.show(`${created.scheduledDate} に追加しました`)
-    } else {
-      snackbar.show(`${created.scheduledDate} に追加しました（表示中の週の外）`, {
-        label: 'その週へ移動',
-        onClick: () => setAnchor(fromISODate(created.scheduledDate)),
-      })
-    }
+    snackbar.show(`「${created.title}」を追加しました`)
     setPlacement(null)
   }
 
   /**
-   * 予定の追加に成功したときの反映．タスクのときと同じく，表示中の週の内なら一覧に足し，
+   * 予定の追加に成功したときの反映．表示中の週の内なら一覧に足し，
    * 外なら画面は動かさず，通知のボタンでその週へ移れるようにする
    */
   function handleEventCreated(created: FixedEvent) {
@@ -235,32 +204,6 @@ function App() {
       })
     }
     setSelected(null)
-  }
-
-  /** チェックの付け外し．todo ⇄ done を入れ替えて PUT する */
-  async function toggleDone(task: Task) {
-    try {
-      const updated = await updateTask(task.id, {
-        title: task.title,
-        description: task.description,
-        minutes: task.minutes,
-        status: task.status === 'done' ? 'todo' : 'done',
-      })
-      setTasks(tasks.map((t) => (t.id === updated.id ? updated : t)))
-    } catch (e) {
-      setError((e as Error).message)
-    }
-  }
-
-  /** タスクの × が押されたとき．確認してから削除し，通ったら一覧から外す */
-  async function removeTask(task: Task) {
-    if (!window.confirm(`「${task.title}」を削除しますか？`)) return
-    try {
-      await deleteTask(task.id)
-      setTasks(tasks.filter((t) => t.id !== task.id))
-    } catch (e) {
-      setError((e as Error).message)
-    }
   }
 
   /** 予定の削除に成功したときの反映．一覧から除いて詳細を閉じ，通知で知らせる */
@@ -296,17 +239,14 @@ function App() {
         <Button onClick={() => setView('settings')}>設定</Button>
       </header>
 
-      {loading && <p>読み込み中…</p>}
-      {error && <p className="error">{error}</p>}
       {eventsError && <p className="error">{eventsError}</p>}
       {workHoursError && <p className="error">{workHoursError}</p>}
 
       <div className="week-scroll" ref={scrollRef}>
         <div className="week">
-          {/* 時刻の列．上の2つは，曜日の列の見出しとタスク一覧の行に高さを合わせるための空き */}
+          {/* 時刻の列．上の空きは，曜日の列の見出しに高さを合わせるためのもの */}
           <div className="axis-column">
             <div className="axis-head" />
-            <div className="axis-tasks" />
             <TimeAxis />
           </div>
           {week.days.map((day, dayIndex) => (
@@ -314,16 +254,14 @@ function App() {
               key={day}
               date={day}
               dayIndex={dayIndex}
-              tasks={tasksByDate.get(day) ?? []}
               events={eventsByDate.get(day) ?? []}
               workHours={workHours.find(
                 (h) => h.dayOfWeek === toDbDayOfWeek(dayIndex),
               )}
               nowMinutes={day === today ? minutesOfDay(now) : undefined}
               isToday={day === today}
-              onToggleDone={toggleDone}
-              onRemove={removeTask}
-              onAdd={(date) => openAddModal({ date })}
+              // 列を押すのは日付を選ぶ操作で，日付を使うのは予定だけなので，予定のタブで開く
+              onAdd={(date) => openAddModal({ date }, 'event')}
               onSelectEvent={setSelected}
               // 時間軸の上で押されたら，その時刻から始まる予定を足すものとして開く
               onPickTime={(date, startTime) =>

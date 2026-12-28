@@ -76,19 +76,11 @@ main {
   background: var(--color-bg);
 }
 
-/* 時刻の列の上の空き．曜日の見出し・タスク一覧と同じ位置に固定し，流れてきた時刻のラベルを隠す */
-.axis-head,
-.axis-tasks {
-  position: sticky;
-  z-index: 1;
-  background: var(--color-bg);
-}
-
+/* 時刻の列の上の空き．曜日の見出しと同じ位置に固定し，流れてきた時刻のラベルを隠す */
 .axis-head {
+  position: sticky;
   top: 0;
+  z-index: 1;
   height: var(--day-head-height);
-}
-
-.axis-tasks {
-  top: var(--day-head-height);
+  background: var(--color-bg);
 }
