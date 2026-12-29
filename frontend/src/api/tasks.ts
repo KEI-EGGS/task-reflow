@@ -24,10 +24,13 @@ export async function fetchIncompleteTasks(): Promise<Task[]> {
   return res.json()
 }
 
+/** 完了済みのタスク．completedAt に必ず日時が入っている */
+export type CompletedTask = Task & { completedAt: string }
+
 /** 完了済みのタスクの，1 回ぶんの返事 */
 export type CompletedTasksPage = {
   /** 完了にした日時の新しい順 */
-  tasks: Task[]
+  tasks: CompletedTask[]
   /** これより前に完了にしたタスクが，まだあるか */
   hasMore: boolean
 }
@@ -116,7 +119,7 @@ export async function deleteTask(id: number): Promise<void> {
 }
 
 /** タスクを完了にし，完了にした後のタスクを返す．完了にした日時はサーバーが入れる */
-export async function completeTask(id: number): Promise<Task> {
+export async function completeTask(id: number): Promise<CompletedTask> {
   const res = await fetch(`${BASE}/tasks/${id}/completion`, { method: 'PUT' })
   if (!res.ok) {
     throw new Error(`タスクを完了にできませんでした（${res.status}）`)
