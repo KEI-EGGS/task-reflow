@@ -11,6 +11,24 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-md);
+  /* button の既定の見た目を消し，行の幅いっぱいを押せるようにする */
+  width: 100%;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 押せることが分かるよう，ポインタを載せた行の面を少し沈める */
+.task-row-body:hover {
+  background: var(--color-bg);
+}
+
+/* フォーカスの枠は，既定では外側に離して出る．一覧の面はスクロールのためにはみ出しを切るので，内側に出す */
+.task-row-body:focus-visible {
+  outline-offset: -2px;
 }
 
 .task-row-title {
