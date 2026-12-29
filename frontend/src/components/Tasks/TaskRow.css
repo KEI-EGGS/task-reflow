@@ -1,0 +1,48 @@
+/* タスクの一覧の1行．行の間は線で区切る．先頭の行の上の線は，見出しの行が持つ */
+.task-row + .task-row {
+  border-top: 1px solid var(--color-line);
+}
+
+/* タスク名・締め切り・見積もりを横に並べる．列の幅は，一覧の見出しの行（.task-list-head）と同じにして縦を揃える */
+.task-row-body {
+  display: grid;
+  grid-template-columns: var(--task-list-columns);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-md);
+}
+
+.task-row-title {
+  font-weight: 700;
+  /* 長いタスク名で，行が画面の幅を押し広げないようにする */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 締め切りと見積もりは，行ごとに桁が揃うよう，数字の幅を揃える */
+.task-row-deadline,
+.task-row-minutes {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 締め切りなしは，日付の入っている行より目立たせない */
+.task-row-deadline.none {
+  color: var(--color-text-muted);
+}
+
+.task-row-minutes {
+  color: var(--color-text-sub);
+  text-align: right;
+}
+
+/* 締め切りを過ぎた印．エラーと同じ赤の系統で，日付の右に小さく出す */
+.task-row-overdue {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-danger);
+  font-size: var(--font-xs);
+  font-weight: 700;
+}

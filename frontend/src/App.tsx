@@ -33,6 +33,7 @@ import Button from './components/Common/Button'
 import Logo from './components/Common/Logo'
 import Tabs from './components/Common/Tabs'
 import SettingsPage from './components/Settings/SettingsPage'
+import TaskListPage from './components/Tasks/TaskListPage'
 import { useSnackbar } from './contexts/SnackbarProvider'
 import './App.css'
 
@@ -63,8 +64,8 @@ function groupByDate<T>(
 function App() {
   // 表示している週を代表する日．← → でこの日を ±7 日ずらす
   const [anchor, setAnchor] = useState(() => new Date())
-  // 出している画面．画面は2つだけなので，ルータを入れずに state で切り替える
-  const [view, setView] = useState<'week' | 'settings'>('week')
+  // 出している画面．画面は3つだけなので，ルータを入れずに state で切り替える
+  const [view, setView] = useState<'week' | 'tasks' | 'settings'>('week')
   // 表示している週の固定イベント
   const [events, setEvents] = useState<FixedEvent[]>([])
   const [eventsError, setEventsError] = useState<string | null>(null)
@@ -90,7 +91,7 @@ function App() {
   const isThisWeek = week.days.includes(today)
 
   useEffect(() => {
-    // 設定画面では使わない．設定で足したり消したりした繰り返しの予定は，
+    // 週の画面でだけ使う．設定で足したり消したりした繰り返しの予定は，
     // 週の画面に戻ったときに取り直すと反映される
     if (view !== 'week') return
     // 週を素早く切り替えると取得が並走し，返る順番は保証されない．
@@ -112,7 +113,7 @@ function App() {
   }, [week.from, week.to, view])
 
   useEffect(() => {
-    // 設定画面では使わない．設定で変えた内容は，週の画面に戻ったときに取り直す
+    // 週の画面でだけ使う．設定で変えた内容は，週の画面に戻ったときに取り直す
     if (view !== 'week') return
     let current = true
     // 時間軸の上端に，稼働時間から決めた時刻が来るようにする．
@@ -164,10 +165,14 @@ function App() {
   }
 
   /**
-   * タスクの追加に成功したときの反映．週の画面にはタスクを出さないので，通知で知らせるだけ
+   * タスクの追加に成功したときの反映．週の画面にはタスクを出さないので，
+   * 通知で知らせ，そのボタンから一覧へ移れるようにする
    */
   function handleTaskCreated(created: Task) {
-    snackbar.show(`「${created.title}」を追加しました`)
+    snackbar.show(`「${created.title}」を追加しました`, {
+      label: '一覧を見る',
+      onClick: () => setView('tasks'),
+    })
     setPlacement(null)
   }
 
@@ -214,6 +219,14 @@ function App() {
     snackbar.show(`「${deleted.title}」を削除しました`)
   }
 
+  if (view === 'tasks') {
+    return (
+      <main>
+        <TaskListPage today={today} onBack={() => setView('week')} />
+      </main>
+    )
+  }
+
   if (view === 'settings') {
     return (
       <main>
@@ -237,6 +250,7 @@ function App() {
         <Button variant="primary" onClick={() => openAddModal({ date: today })}>
           ＋ 追加
         </Button>
+        <Button onClick={() => setView('tasks')}>タスク一覧</Button>
         <Button onClick={() => setView('settings')}>設定</Button>
       </header>
 
