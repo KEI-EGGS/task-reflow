@@ -46,24 +46,23 @@ main {
 }
 
 .week {
-  /* 見出しの高さ．タスク一覧を「見出しのすぐ下」に固定する位置にも使う */
+  /* 見出しの高さ．曜日の列の見出しと，時刻の列の上の空きで，同じ値を使う */
   --day-head-height: 56px;
   display: grid;
   /* 時刻の列 ＋ 7日．min を 0 にすると，中身の幅が列幅に影響しなくなる（1fr は既定で min-content が下限） */
   grid-template-columns: 48px repeat(7, minmax(0, 1fr));
-  /* 上から，見出し・タスク一覧・時間軸．高さは中身で決まる */
-  grid-template-rows: auto auto auto;
-  /* 行の間は空けない．空けると，固定した見出しと一覧の隙間から時間軸が透ける */
+  /* 上から，見出し・時間軸．高さは中身で決まる */
+  grid-template-rows: auto auto;
+  /* 行の間は空けない．空けると，固定した見出しの下の隙間から時間軸が透ける */
   gap: 0 var(--space-2);
   /* 48px ＋ 7列 × 140px ＋ 列の間．これより狭い画面では .week-scroll が横スクロールになる */
   min-width: 1084px;
 }
 
-/* 各列は親の3行をそのまま借りる．
-   列ごとに行を持つと，タスクの多い日だけ一覧が高くなり，時間軸の上端が列ごとにずれる */
+/* 各列は親の2行をそのまま借りる．見出しと時間軸の境目が，すべての列で同じ高さになる */
 .day,
 .axis-column {
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 2;
   display: grid;
   grid-template-rows: subgrid;
 }
