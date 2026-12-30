@@ -1,6 +1,5 @@
 package dev.keisuzuki.taskreflow.event;
 
-import dev.keisuzuki.taskreflow.task.InvalidDateRangeException;
 import dev.keisuzuki.taskreflow.web.InvalidTimeRangeException;
 import jakarta.validation.Valid;
 import java.time.LocalDate;

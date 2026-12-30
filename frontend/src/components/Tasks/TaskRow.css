@@ -1,0 +1,91 @@
+/* タスクの一覧の1行．行の間は線で区切る．先頭の行の上の線は，見出しの行が持つ */
+.task-row + .task-row {
+  border-top: 1px solid var(--color-line);
+}
+
+/* チェックと，押せる本体を横に並べる */
+.task-row {
+  display: flex;
+  align-items: stretch;
+}
+
+/* チェックの列．幅は一覧の見出しの行の字下げと同じ値を使い，列の位置を揃える */
+.task-row-check {
+  flex: none;
+  width: var(--task-list-check-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* タスク名・締め切り・見積もりを横に並べる．列の幅は，一覧の見出しの行（.task-list-head）と同じにして縦を揃える */
+.task-row-body {
+  display: grid;
+  grid-template-columns: var(--task-list-columns);
+  align-items: center;
+  gap: var(--space-3);
+  /* 左の余白は，チェックの列が受け持つ */
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  font-size: var(--font-md);
+  /* button の既定の見た目を消し，行の幅いっぱいを押せるようにする */
+  flex: 1;
+  /* flex の子は中身より小さくならないのが既定．0 にして，長いタスク名を行の中で折り返させる */
+  min-width: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 押せることが分かるよう，本体にポインタを載せた行の面を少し沈める．
+   色は行の全体に付ける．本体だけに付けると，チェックの列が白く残って行が欠けて見える */
+.task-row:has(.task-row-body:hover) {
+  background: var(--color-bg);
+}
+
+/* フォーカスの枠は，既定では外側に離して出る．一覧の面はスクロールのためにはみ出しを切るので，内側に出す */
+.task-row-body:focus-visible {
+  outline-offset: -2px;
+}
+
+.task-row-title {
+  font-weight: 700;
+  /* 長いタスク名で，行が画面の幅を押し広げないようにする */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 締め切りと見積もりは，行ごとに桁が揃うよう，数字の幅を揃える */
+.task-row-deadline,
+.task-row-minutes {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 締め切りなしは，日付の入っている行より目立たせない */
+.task-row-deadline.none {
+  color: var(--color-text-muted);
+}
+
+.task-row-minutes {
+  color: var(--color-text-sub);
+  text-align: right;
+}
+
+/* 締め切りを過ぎた印．エラーと同じ赤の系統で，日付の右に小さく出す */
+.task-row-overdue {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-danger);
+  font-size: var(--font-xs);
+  font-weight: 700;
+}
+
+/* 完了済みの行は，タスク名を未完了の行より目立たせない */
+.task-row.completed .task-row-title {
+  color: var(--color-text-sub);
+}

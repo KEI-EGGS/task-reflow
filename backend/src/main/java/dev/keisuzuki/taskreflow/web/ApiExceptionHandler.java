@@ -1,7 +1,7 @@
 package dev.keisuzuki.taskreflow.web;
 
 import dev.keisuzuki.taskreflow.event.EventNotFoundException;
-import dev.keisuzuki.taskreflow.task.InvalidDateRangeException;
+import dev.keisuzuki.taskreflow.event.InvalidDateRangeException;
 import dev.keisuzuki.taskreflow.task.TaskNotFoundException;
 import java.util.HashMap;
 import java.util.Map;

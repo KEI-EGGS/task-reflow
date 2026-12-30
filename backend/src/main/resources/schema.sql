@@ -58,9 +58,8 @@ CREATE TABLE tasks (
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT,
-    position INT NOT NULL,
-    minutes INT NOT NULL,
-    scheduled_date DATE NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('todo', 'done', 'carryover')) DEFAULT 'todo',
+    minutes INT NOT NULL CHECK (minutes >= 1 AND minutes <= 6000), -- 見積もり（分）
+    deadline DATE, -- 締め切り．NULL は締め切りなし
+    completed_at TIMESTAMPTZ, -- 完了にした日時．NULL は未完了
     created_at TIMESTAMP NOT NULL DEFAULT now()
 );

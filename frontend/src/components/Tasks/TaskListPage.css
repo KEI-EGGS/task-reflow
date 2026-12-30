@@ -1,0 +1,80 @@
+/* 広い画面で行が間延びしないよう，幅の上限を付ける．
+   高さは残りをすべて受け取り，一覧（.task-list）の中だけを縦スクロールさせる */
+.task-list-page {
+  max-width: 840px;
+  flex: 1;
+  /* flex の子は中身より小さくならないのが既定．0 にして，はみ出したぶんをスクロールに回す */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 戻るボタンと見出しを1行に並べる */
+.task-list-nav {
+  display: flex;
+  /* ボタンと見出しで文字の大きさが違うので，文字の下端ではなく，高さの中央で揃える */
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.task-list-nav h1 {
+  margin: 0;
+}
+
+/* タブの面を中身の幅だけにする．縦に並べる flex の子は，何もしないと親の幅いっぱいに伸びる */
+.task-list-page .tabs {
+  align-self: flex-start;
+}
+
+/* 読み込み中と0件のときの文 */
+.task-list-note {
+  color: var(--color-text-sub);
+}
+
+/* 見出しの行とタスクの行を1つの面にまとめる */
+.task-list {
+  /* タスク名は残りの幅，締め切りと見積もりは決まった幅．見出しの行と各行（.task-row-body）で同じ値を使う */
+  --task-list-columns: minmax(0, 1fr) 180px 72px;
+  /* チェックの列の幅．見出しの行は，この幅だけ左を空ける */
+  --task-list-check-width: 48px;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.task-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 見出しの行．スクロールしても上に残す．
+   下の線は見出しの側に持たせる．行の側に持たせると，スクロールしたときに線が一緒に流れて消える */
+.task-list-head {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--color-line);
+  display: grid;
+  grid-template-columns: var(--task-list-columns);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2)
+    var(--task-list-check-width);
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font-size: var(--font-sm);
+}
+
+.task-list-head-minutes {
+  text-align: right;
+}
+
+/* 続きを読み込むボタンの段．一覧の面の中の，最後の行の下に置く */
+.task-list-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
