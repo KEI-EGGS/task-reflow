@@ -79,7 +79,7 @@ function App() {
   // null のときモーダルは閉じている．開くときは「どこに置くか」を入れる
   const [placement, setPlacement] = useState<Placement | null>(null)
   // 追加モーダルで選ばれているタブ
-  const [tab, setTab] = useState<AddTab>('task')
+  const [tab, setTab] = useState<AddTab>('event')
   // 詳細を開いている予定．null のとき詳細は閉じている
   const [selected, setSelected] = useState<FixedEvent | null>(null)
   const snackbar = useSnackbar()
@@ -151,12 +151,13 @@ function App() {
   }, [])
 
   /**
-   * 追加モーダルを開く．最初のタブは，指定が無ければタスクにする．
-   * 前に開いたときのタブを引き継がないよう，置き場所と一緒にここで決める
+   * 追加モーダルを開く．最初のタブは予定にする．週の画面は予定を見る画面なので，ここで足すのも予定が主になる．
+   * タスクは一覧の画面から足すのが主で，ここからも足せるようにタブを残している．
+   * 前に開いたときのタブを引き継がないよう，開くたびに予定へ戻す
    */
-  function openAddModal(placement: Placement, tab: AddTab = 'task') {
+  function openAddModal(placement: Placement) {
     setPlacement(placement)
-    setTab(tab)
+    setTab('event')
   }
 
   /** 日付（yyyy-MM-dd）が，表示中の週に入っているか */
@@ -275,12 +276,12 @@ function App() {
               )}
               nowMinutes={day === today ? minutesOfDay(now) : undefined}
               isToday={day === today}
-              // 列を押すのは日付を選ぶ操作で，日付を使うのは予定だけなので，予定のタブで開く
-              onAdd={(date) => openAddModal({ date }, 'event')}
+              // 列の見出しを押したら，その日の予定を足すものとして開く
+              onAdd={(date) => openAddModal({ date })}
               onSelectEvent={setSelected}
               // 時間軸の上で押されたら，その時刻から始まる予定を足すものとして開く
               onPickTime={(date, startTime) =>
-                openAddModal({ date, startTime }, 'event')
+                openAddModal({ date, startTime })
               }
             />
           ))}
@@ -291,26 +292,26 @@ function App() {
         <Modal title="追加" onClose={() => setPlacement(null)}>
           <Tabs
             tabs={[
-              { key: 'task', label: 'タスク' },
               { key: 'event', label: '予定' },
+              { key: 'task', label: 'タスク' },
             ]}
             selected={tab}
             onSelect={setTab}
           />
-          {tab === 'task' ? (
-            <TaskForm
-              initial={EMPTY_TASK_FORM_VALUES}
-              save={createTask}
-              submitLabel="追加"
-              onSaved={handleTaskCreated}
-              onCancel={() => setPlacement(null)}
-            />
-          ) : (
+          {tab === 'event' ? (
             <EventForm
               initial={toEventFormValues(placement)}
               save={createFixedEvent}
               submitLabel="追加"
               onSaved={handleEventCreated}
+              onCancel={() => setPlacement(null)}
+            />
+          ) : (
+            <TaskForm
+              initial={EMPTY_TASK_FORM_VALUES}
+              save={createTask}
+              submitLabel="追加"
+              onSaved={handleTaskCreated}
               onCancel={() => setPlacement(null)}
             />
           )}
