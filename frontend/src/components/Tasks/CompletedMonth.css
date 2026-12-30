@@ -1,0 +1,14 @@
+/* 月の見出し．地の色の帯にして，タスクの行と区別する */
+.completed-month-head {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+  font-size: var(--font-sm);
+}
+
+/* 2つめ以降の月は，前の月の最後の行との間を線で区切る */
+.completed-month + .completed-month .completed-month-head {
+  border-top: 1px solid var(--color-line);
+}

@@ -1,5 +1,10 @@
 import type { Task } from '../../api/tasks'
-import { formatDeadline, isOverdue } from '../../functions/taskList'
+import {
+  formatDay,
+  formatDeadline,
+  isOverdue,
+  toLocalDay,
+} from '../../functions/taskList'
 import './TaskRow.css'
 
 type Props = {
@@ -8,14 +13,34 @@ type Props = {
   today: string
   /** 行が押されたとき．押されたタスクを渡す */
   onSelect: (task: Task) => void
+  /** チェックが押されたとき．押されたタスクを渡す．完了にするか戻すかは，親がタスクの状態を見て決める */
+  onToggle: (task: Task) => void
 }
 
-/** タスクの一覧の1行．タスク名・締め切り・見積もりを横に並べて出す．押すと onSelect を呼ぶ */
-function TaskRow({ task, today, onSelect }: Props) {
+/**
+ * タスクの一覧の1行．左に完了のチェック，その右にタスク名・日付・見積もりを並べて出す．
+ * 日付は，未完了なら締め切り，完了済みなら完了にした日．
+ * チェックを押すと onToggle を，それ以外の所を押すと onSelect を呼ぶ
+ */
+function TaskRow({ task, today, onSelect, onToggle }: Props) {
+  const completed = task.completedAt !== null
   const overdue = isOverdue(task, today)
 
   return (
-    <li className="task-row">
+    <li className={completed ? 'task-row completed' : 'task-row'}>
+      {/* label で包んで，チェックのまわりの余白も押せるようにする */}
+      <label className="task-row-check">
+        <input
+          type="checkbox"
+          checked={completed}
+          onChange={() => onToggle(task)}
+          aria-label={
+            completed
+              ? `「${task.title}」を未完了に戻す`
+              : `「${task.title}」を完了にする`
+          }
+        />
+      </label>
       {/* button にしておくと，Tab で移れて Enter でも押せる */}
       <button
         type="button"
@@ -25,12 +50,14 @@ function TaskRow({ task, today, onSelect }: Props) {
         <span className="task-row-title">{task.title}</span>
         <span
           className={
-            task.deadline === null
+            !completed && task.deadline === null
               ? 'task-row-deadline none'
               : 'task-row-deadline'
           }
         >
-          {formatDeadline(task.deadline, today)}
+          {task.completedAt !== null
+            ? formatDay(toLocalDay(task.completedAt), today)
+            : formatDeadline(task.deadline, today)}
           {/* 色だけに頼らず，文字でも過ぎていることを示す */}
           {overdue && <span className="task-row-overdue">超過</span>}
         </span>
